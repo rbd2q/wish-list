@@ -18,15 +18,11 @@ const compareWishlistItems = (a: WishListItemType, b: WishListItemType, sort: Wi
   const aPrice = a.prices?.[currency];
   const bPrice = b.prices?.[currency];
 
-  if (!Number.isFinite(aPrice) && !Number.isFinite(bPrice)) {
-    return 0;
+  if (aPrice == null || !Number.isFinite(aPrice)) {
+    return bPrice == null || !Number.isFinite(bPrice) ? 0 : 1;
   }
 
-  if (!Number.isFinite(aPrice)) {
-    return 1;
-  }
-
-  if (!Number.isFinite(bPrice)) {
+  if (bPrice == null || !Number.isFinite(bPrice)) {
     return -1;
   }
 

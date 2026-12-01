@@ -33,6 +33,7 @@ export const AddItemForm = ({ onBack, wish, collectionId }: AddItemFormProps) =>
   const { mutateAsync: parseLink, isPending: isParsing } = useParseLink();
 
   const [images, setImages] = useState<string[]>([]);
+  const savedPrice = wish?.prices?.[wish.primaryCurrency];
   const {
     control,
     handleSubmit,
@@ -46,7 +47,7 @@ export const AddItemForm = ({ onBack, wish, collectionId }: AddItemFormProps) =>
     defaultValues: {
       priority: wish?.priority ?? WishPriority.MEDIUM,
       title: wish?.title ?? '',
-      price: wish ? String(wish.prices[wish.primaryCurrency]) : '',
+      price: savedPrice?.toString() ?? '',
       primaryCurrency: wish?.primaryCurrency ?? CurrencyEnum.BYN,
       description: wish?.description ?? '',
       url: wish?.url ?? '',
@@ -113,7 +114,7 @@ export const AddItemForm = ({ onBack, wish, collectionId }: AddItemFormProps) =>
           <FormTextarea id="description" name="description" control={control} />
         </FormField>
         <div className="grid grid-cols-2 gap-3">
-          <FormField htmlFor="price" label="Price" required>
+          <FormField htmlFor="price" label="Price">
             <FormInput id="price" name="price" inputMode="decimal" control={control} />
           </FormField>
           <FormField htmlFor="currency" label="Currency" required>

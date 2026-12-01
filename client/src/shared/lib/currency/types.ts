@@ -10,4 +10,4 @@ export type CurrencyType = {
   sign: CurrencySignEnum;
 };
 
-export type PriceType = Record<CurrencyEnum, number>;
+export type PriceType = Partial<Record<CurrencyEnum, number>>;

@@ -18,9 +18,9 @@ export const useSaveWish = (id?: string): UseMutationResult<WishListItemType, un
 
   return useMutation({
     mutationFn: async (formData: AddItemFormResource) => {
-      const { photos, ...values } = formData;
+      const { photos, price, ...values } = formData;
       const imageUrls = await resolvePhotoUrls(photos, api, uploadedImages.current);
-      const payload: SaveWishPayload = { ...values, imageUrls };
+      const payload: SaveWishPayload = { ...values, price: price === '' ? null : price, imageUrls };
 
       const { data } = id
         ? await api.patch<WishListItemType>(`/api/wish/${id}`, payload)

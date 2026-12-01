@@ -18,7 +18,7 @@ export const useCollectionDetails = (id: string) => {
   const totalPrice = items.reduce((sum, wish) => {
     const price = wish.prices?.[currency];
 
-    return Number.isFinite(price) ? sum + price : sum;
+    return price != null && Number.isFinite(price) ? sum + price : sum;
   }, 0);
   const total = formatPrice(totalPrice, currency);
   const highPriorityCount = items.filter((wish) => wish.priority === WishPriority.HIGH).length;

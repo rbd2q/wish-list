@@ -26,11 +26,11 @@ export const wishSchema = yup.object({
     .string()
     .trim()
     .transform((value: string) => value.replace(',', '.'))
-    .required('Enter a price')
+    .default('')
     .test(
       'price',
       'Enter a finite non-negative price',
-      (value) => !!value && /^\d+(\.\d+)?$/.test(value) && Number.isFinite(Number(value)),
+      (value) => !value || (/^\d+(\.\d+)?$/.test(value) && Number.isFinite(Number(value))),
     ),
   primaryCurrency: yup.mixed<CurrencyEnum>().oneOf(Object.values(CurrencyEnum)).required('Choose a currency'),
   url: optionalUrl,

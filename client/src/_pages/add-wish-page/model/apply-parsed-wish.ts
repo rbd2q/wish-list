@@ -14,10 +14,10 @@ export const applyParsedWish = (
 ) => {
   const values = {
     title: data.title,
-    price: data.price == null ? undefined : String(data.price),
+    price: data.price?.toString(),
     description: data.description,
     url: data.url || before.url,
-    primaryCurrency: data.primaryCurrency,
+    primaryCurrency: data.price == null ? undefined : data.primaryCurrency,
   };
 
   for (const name of Object.keys(values) as Array<keyof typeof values>) {

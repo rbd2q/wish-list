@@ -13,6 +13,9 @@ interface WishPreviewProps {
 }
 
 export const WishPreview = ({ imageUrl, title, price, currency, description, priority }: WishPreviewProps) => {
+  const trimmedPrice = price?.trim();
+  const displayPrice = trimmedPrice && currency ? `${trimmedPrice} ${currency}` : 'Price not specified';
+
   return (
     <aside className="min-w-0">
       <h2 className="mb-3 text-lg font-semibold">Preview</h2>
@@ -27,9 +30,7 @@ export const WishPreview = ({ imageUrl, title, price, currency, description, pri
         <div className="space-y-3 p-5">
           {priority ? <PriorityBadge priority={priority} /> : null}
           <h3 className="text-xl font-semibold wrap-anywhere">{title || 'Wish title'}</h3>
-          <p>
-            {price || '0'} {currency}
-          </p>
+          <p>{displayPrice}</p>
           {description ? <p className="whitespace-pre-wrap wrap-anywhere">{description}</p> : null}
         </div>
       </article>

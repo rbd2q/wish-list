@@ -7,7 +7,7 @@ export interface SaveWishPayload {
   isHidden: boolean;
   description?: string;
   url?: string;
-  price?: string;
+  price?: string | null;
   primaryCurrency?: CurrencyEnum;
   collectionIds?: string[];
   isCompleted?: boolean;
