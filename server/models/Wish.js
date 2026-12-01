@@ -7,7 +7,7 @@ const schema = new mongoose.Schema({
   isHidden: { type: Boolean, required: true },
   description: { type: String },
   url: { type: String },
-  prices: { type: Object, required: true },
+  prices: { type: Object },
   primaryCurrency: { type: String, required: true },
   imageUrls: { type: [String], default: [] },
   tags: [{ type: String }],

@@ -84,7 +84,10 @@ export const validateWishUpdate = (body) => {
     data[key] = body[key];
   }
   if (Object.hasOwn(body, 'priority')) data.priority = validateWishPriority(body.priority);
-  if (Object.hasOwn(body, 'price')) data.price = normalizePrice(body.price);
+  if (Object.hasOwn(body, 'price')) {
+    const { price } = body;
+    data.price = price === null || (typeof price === 'string' && !price.trim()) ? null : normalizePrice(price);
+  }
   if (Object.hasOwn(body, 'primaryCurrency')) {
     if (typeof body.primaryCurrency !== 'string') throw new HttpError(400, 'Invalid price currency');
     data.primaryCurrency = body.primaryCurrency.trim().toUpperCase();
@@ -100,9 +103,10 @@ export const validateWishUpdate = (body) => {
 
 export const validateWishCreate = (body) => {
   const data = validateWishUpdate(body);
-  if (!Object.hasOwn(data, 'price')) throw new HttpError(400, 'Price is required');
-  if (!Object.hasOwn(data, 'primaryCurrency')) throw new HttpError(400, 'Price currency is required');
+  if (data.price != null && !Object.hasOwn(data, 'primaryCurrency')) {
+    throw new HttpError(400, 'Price currency is required');
+  }
   if (!data.title) throw new HttpError(400, 'Title is required');
 
-  return { isHidden: false, ...data };
+  return { isHidden: false, primaryCurrency: 'BYN', ...data };
 };

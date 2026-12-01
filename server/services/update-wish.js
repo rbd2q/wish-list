@@ -18,11 +18,14 @@ export const updateWish = async ({ userId, wishId, data }) => {
   const newImageUrls = data.imageUrls?.filter((url) => !existingImageUrls.includes(url)) ?? [];
   const hasCollectionIds = Object.hasOwn(data, 'collectionIds');
 
-  if (Object.hasOwn(data, 'price') || Object.hasOwn(data, 'primaryCurrency')) {
+  if (price !== null && (Object.hasOwn(data, 'price') || Object.hasOwn(data, 'primaryCurrency'))) {
     const primaryCurrency = data.primaryCurrency ?? existingWish.primaryCurrency;
     const amount = price ?? existingWish.prices?.[primaryCurrency];
-    updates.prices = await getPrices(primaryCurrency, amount);
-    updates.primaryCurrency = primaryCurrency;
+    
+    if (amount != null) {
+      updates.prices = await getPrices(primaryCurrency, amount);
+      updates.primaryCurrency = primaryCurrency;
+    }
   }
   if (Object.hasOwn(data, 'imageUrls')) {
     updates.imageUrls = await Promise.all(
@@ -33,7 +36,8 @@ export const updateWish = async ({ userId, wishId, data }) => {
   const saveWish = async (session) => {
     if (hasCollectionIds) await lockOwnCollections(userId, updates.collectionIds, session);
     for (const imageUrl of newImageUrls) await claimWishImage(userId, imageUrl, session);
-    const wish = await Wish.findOneAndUpdate(filter, { $set: updates }, { new: true, runValidators: true, session });
+    const changes = price === null ? { $set: updates, $unset: { prices: 1 } } : { $set: updates };
+    const wish = await Wish.findOneAndUpdate(filter, changes, { new: true, runValidators: true, session });
     if (!wish) throw new HttpError(404, 'Wish not found');
 
     return wish;

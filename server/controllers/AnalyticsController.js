@@ -22,6 +22,7 @@ const summarizeWishes = (wishes, currency) => {
   for (const wish of wishes) {
     const price = wish.prices?.[currency];
 
+    if (price == null) continue;
     if (!Number.isFinite(price) || price < 0) {
       throw new Error('Wish has an invalid price for analytics currency');
     }

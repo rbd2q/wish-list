@@ -17,7 +17,7 @@ export async function createWish({ userId, data, sourceWishId }) {
 
   await validateOwnCollections(userId, collectionIds);
 
-  const prices = await getPrices(primaryCurrency, price);
+  const prices = price == null ? undefined : await getPrices(primaryCurrency, price);
 
   const imageUrls = data.imageUrls ?? [];
   const storedImageUrls = sourceWishId ? imageUrls : await Promise.all(imageUrls.map(uploadImageByUrl));

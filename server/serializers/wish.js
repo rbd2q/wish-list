@@ -9,7 +9,7 @@ export const serializeWish = (wish, viewerId) => {
     isHidden: wish.isHidden,
     description: wish.description,
     url: wish.url,
-    prices: wish.prices,
+    prices: wish.prices ?? {},
     primaryCurrency: wish.primaryCurrency,
     imageUrls: wish.imageUrls ?? [],
     tags: wish.tags,

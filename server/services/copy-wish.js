@@ -10,7 +10,7 @@ export async function copyWish({ userId, wishId }) {
   if (!source) return null;
 
   const price = source.prices?.[source.primaryCurrency];
-  if (!Number.isFinite(price) || price < 0) {
+  if (price != null && (!Number.isFinite(price) || price < 0)) {
     throw new Error('Source wish has an invalid price');
   }
 
