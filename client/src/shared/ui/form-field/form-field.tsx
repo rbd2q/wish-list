@@ -30,6 +30,6 @@ export const FormField: FCWithChildren<Props> = ({ htmlFor, label, labelId, note
       </label>
     ) : null}
     <div>{children}</div>
-    {notes ? <div className="text-xs text-muted-foreground">{notes}</div> : null}
+    {notes ? <div className="mt-2 text-xs text-muted-foreground">{notes}</div> : null}
   </div>
 );

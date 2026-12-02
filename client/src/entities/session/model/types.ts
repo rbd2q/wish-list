@@ -6,6 +6,7 @@ export interface UserResource {
   wishes: string[];
   preferredCurrency: CurrencyEnum;
   name?: string;
+  avatarUrl?: string;
   birthDate?: string;
   phone?: string;
 }

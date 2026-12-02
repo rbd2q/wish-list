@@ -24,11 +24,12 @@ type Values = InferType<typeof wishSchema>;
 
 interface AddItemFormProps {
   onBack: () => void;
+  preferredCurrency: CurrencyEnum;
   wish?: WishListItemType;
   collectionId?: string;
 }
 
-export const AddItemForm = ({ onBack, wish, collectionId }: AddItemFormProps) => {
+export const AddItemForm = ({ onBack, preferredCurrency, wish, collectionId }: AddItemFormProps) => {
   const { mutateAsync: saveWish, isPending: isSaving } = useSaveWish(wish?.id);
   const { mutateAsync: parseLink, isPending: isParsing } = useParseLink();
 
@@ -48,7 +49,7 @@ export const AddItemForm = ({ onBack, wish, collectionId }: AddItemFormProps) =>
       priority: wish?.priority ?? WishPriority.MEDIUM,
       title: wish?.title ?? '',
       price: savedPrice?.toString() ?? '',
-      primaryCurrency: wish?.primaryCurrency ?? CurrencyEnum.BYN,
+      primaryCurrency: wish?.primaryCurrency ?? preferredCurrency,
       description: wish?.description ?? '',
       url: wish?.url ?? '',
       photos: (wish?.imageUrls ?? []).map((src) => ({ id: src, src })),

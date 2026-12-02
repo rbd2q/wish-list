@@ -1,8 +1,9 @@
-import { Heart, Layers, TrendingUp } from 'lucide-react';
+import { Heart, Layers, Pencil, TrendingUp } from 'lucide-react';
+import Link from 'next/link';
 
 import type { UserResource } from '@/entities/session';
-
-import { getUserInitials } from '../lib';
+import { UserAvatar } from '@/entities/user';
+import { navigationConfig } from '@/shared/config/navigation';
 
 interface ProfileHeaderProps {
   user: UserResource;
@@ -14,22 +15,25 @@ interface ProfileHeaderProps {
 export const ProfileHeader = ({ user, wishCount, collectionCount, total }: ProfileHeaderProps) => {
   const name = user.name?.trim();
   const displayName = name || user.email;
-  const initials = getUserInitials(user);
 
   return (
     <header className="border-b border-border bg-surface">
       <div className="mx-auto w-full max-w-[1200px] px-5 py-8 md:px-8">
         <h1 className="sr-only">Profile</h1>
-        <div className="flex items-center gap-4 sm:gap-6">
-          <div
-            className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-2xl font-semibold text-primary sm:size-24 sm:text-3xl"
-            aria-hidden="true">
-            {initials}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-4 sm:gap-6">
+            <UserAvatar user={user} className="size-20 sm:size-24 sm:text-3xl" />
+            <div className="min-w-0">
+              <h2 className="text-xl font-semibold wrap-anywhere sm:text-2xl">{displayName}</h2>
+              {name ? <p className="mt-1 text-sm text-muted-foreground wrap-anywhere">{user.email}</p> : null}
+            </div>
           </div>
-          <div className="min-w-0">
-            <h2 className="text-xl font-semibold wrap-anywhere sm:text-2xl">{displayName}</h2>
-            {name ? <p className="mt-1 text-sm text-muted-foreground wrap-anywhere">{user.email}</p> : null}
-          </div>
+          <Link
+            href={navigationConfig.editProfile}
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-border px-4 text-sm font-medium hover:bg-primary/10">
+            <Pencil aria-hidden="true" size={16} />
+            Edit profile
+          </Link>
         </div>
         <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
           <div className="relative rounded-2xl bg-primary/5 p-4 pl-12">

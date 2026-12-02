@@ -1,8 +1,6 @@
-import type { UserResource } from '@/entities/session';
-
 const MAX_INITIALS_LENGTH = 2;
 
-export const getUserInitials = ({ name, email }: Pick<UserResource, 'name' | 'email'>): string => {
+export const getUserInitials = (name: string | undefined, email: string): string => {
   const normalizedName = name?.trim();
 
   if (!normalizedName) {

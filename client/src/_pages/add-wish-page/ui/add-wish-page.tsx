@@ -37,28 +37,34 @@ export const AddWishPage = ({ id }: AddWishPageProps) => {
     refetchUser();
   };
 
-  if (id && (isLoading || isUserLoading)) {
+  if (isUserLoading || (id && isLoading)) {
     return (
       <div role="status" className="flex min-h-64 w-full flex-col items-center justify-center gap-3">
         <LoaderCircle aria-hidden="true" className="size-10 animate-spin text-primary motion-reduce:animate-none" />
-        <span>Loading wish…</span>
+        <span>{id ? 'Loading wish…' : 'Loading profile…'}</span>
       </div>
     );
   }
 
-  if (id && (isError || isUserError)) {
+  if (!user || (id && isError)) {
     return (
       <RequestError
-        message={isUserError ? 'Could not load your profile. Try again to edit this wish.' : 'Could not load the wish.'}
+        message={isUserError ? 'Could not load your profile.' : 'Could not load the wish.'}
         onRetry={handleRetry}
       />
     );
   }
 
   // TODO: Replace with middleware
-  if (id && (!wish || wish.userId !== user?.id)) return <p>This wish is unavailable for editing.</p>;
+  if (id && (!wish || wish.userId !== user.id)) return <p>This wish is unavailable for editing.</p>;
 
   return (
-    <AddItemForm key={id ?? 'new'} wish={id ? wish : undefined} collectionId={collectionId} onBack={returnToWishlist} />
+    <AddItemForm
+      key={id ?? 'new'}
+      wish={id ? wish : undefined}
+      preferredCurrency={user.preferredCurrency}
+      collectionId={collectionId}
+      onBack={returnToWishlist}
+    />
   );
 };

@@ -12,4 +12,5 @@ export const navigationConfig = {
   editCollection: (id: string) => `/collections/${encodeURIComponent(id)}/edit`,
   ideas: '/ideas',
   profile: '/profile',
+  editProfile: '/profile/edit',
 } as const;
