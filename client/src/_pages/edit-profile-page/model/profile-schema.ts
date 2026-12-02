@@ -24,11 +24,13 @@ export const profileSchema = object({
   preferredCurrency: mixed<CurrencyEnum>()
     .oneOf(Object.values(CurrencyEnum), 'Choose a currency.')
     .required('Choose a currency.'),
-  photo: mixed<File>().test('profile-photo', 'Choose a valid photo.', (photo, context) => {
-    const message = photo && getAvatarError(photo);
+  photo: mixed<File>()
+    .nullable()
+    .test('profile-photo', 'Choose a valid photo.', (photo, context) => {
+      const message = photo && getAvatarError(photo);
 
-    return message ? context.createError({ message }) : true;
-  }),
+      return message ? context.createError({ message }) : true;
+    }),
 });
 
 export type EditProfileValues = InferType<typeof profileSchema>;
