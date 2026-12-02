@@ -1,7 +1,13 @@
 import { HttpError } from '../errors/http-error.js';
 import Collection from '../models/Collection.js';
 import { serializeCollection } from '../serializers/collection.js';
-import { getCollections, removeCollection } from '../services/collections.js';
+import {
+  disableCollectionSharing,
+  enableCollectionSharing,
+  getCollections,
+  removeCollection,
+  requireOwnCollection,
+} from '../services/collections.js';
 import { validateCollectionInput, validateId } from '../validators/collection-validator.js';
 
 export async function getAll(req, res) {
@@ -11,7 +17,7 @@ export async function getAll(req, res) {
 
 export async function getOne(req, res) {
   const [collection] = await getCollections(req.userId, req.params.id);
-  if (!collection) throw new HttpError(404, 'Collection not found');
+  if (!collection) throw new HttpError(404, 'List not found');
   return res.json(serializeCollection(collection));
 }
 
@@ -29,11 +35,29 @@ export async function update(req, res) {
     { $set: data },
     { new: true, runValidators: true },
   );
-  if (!collection) throw new HttpError(404, 'Collection not found');
+  if (!collection) throw new HttpError(404, 'List not found');
   const [summary] = await getCollections(req.userId, id);
-  if (!summary) throw new HttpError(404, 'Collection not found');
+  if (!summary) throw new HttpError(404, 'List not found');
   return res.json(serializeCollection(summary));
 }
+
+export const getSharing = async (req, res) => {
+  const collection = await requireOwnCollection(req.userId, req.params.id);
+
+  return res.json({ shareToken: collection.shareToken ?? null });
+};
+
+export const enableSharing = async (req, res) => {
+  await enableCollectionSharing(req.userId, req.params.id);
+
+  return res.json({ isShared: true });
+};
+
+export const disableSharing = async (req, res) => {
+  await disableCollectionSharing(req.userId, req.params.id);
+
+  return res.json({ isShared: false });
+};
 
 export async function remove(req, res) {
   await removeCollection(req.userId, req.params.id);

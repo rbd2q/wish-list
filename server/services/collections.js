@@ -3,18 +3,19 @@ import mongoose from 'mongoose';
 import { HttpError } from '../errors/http-error.js';
 import Collection from '../models/Collection.js';
 import Wish from '../models/Wish.js';
+import { generateSharedWishlistToken } from '../utils/shared-wishlist-token.js';
 import { validateId } from '../validators/collection-validator.js';
 
 export async function requireOwnCollection(userId, id) {
   const collection = await Collection.findOne({ _id: validateId(id), userId });
-  if (!collection) throw new HttpError(404, 'Collection not found');
+  if (!collection) throw new HttpError(404, 'List not found');
   return collection;
 }
 
 export async function validateOwnCollections(userId, collectionIds) {
   if (!collectionIds.length) return;
   const count = await Collection.countDocuments({ _id: { $in: collectionIds }, userId });
-  if (count !== collectionIds.length) throw new HttpError(404, 'Collection not found');
+  if (count !== collectionIds.length) throw new HttpError(404, 'List not found');
 }
 
 export async function lockOwnCollections(userId, collectionIds, session) {
@@ -26,7 +27,7 @@ export async function lockOwnCollections(userId, collectionIds, session) {
     { session, timestamps: false },
   );
   if (result.matchedCount !== collectionIds.length) {
-    throw new HttpError(404, 'Collection not found');
+    throw new HttpError(404, 'List not found');
   }
 }
 
@@ -71,11 +72,32 @@ export async function getCollections(userId, id) {
   return collections;
 }
 
+export const enableCollectionSharing = async (userId, id) => {
+  const candidate = generateSharedWishlistToken();
+  const collection = await Collection.findOneAndUpdate(
+    { _id: validateId(id), userId },
+    [{ $set: { shareToken: { $ifNull: ['$shareToken', candidate] } } }],
+    { timestamps: false, updatePipeline: true },
+  ).select('_id');
+
+  if (!collection) throw new HttpError(404, 'List not found');
+};
+
+export const disableCollectionSharing = async (userId, id) => {
+  const { matchedCount } = await Collection.updateOne(
+    { _id: validateId(id), userId },
+    { $unset: { shareToken: 1 } },
+    { timestamps: false },
+  );
+
+  if (!matchedCount) throw new HttpError(404, 'List not found');
+};
+
 export async function removeCollection(userId, id) {
   validateId(id);
   await mongoose.connection.transaction(async (session) => {
     const collection = await Collection.findOneAndDelete({ _id: id, userId }, { session });
-    if (!collection) throw new HttpError(404, 'Collection not found');
+    if (!collection) throw new HttpError(404, 'List not found');
     await Wish.updateMany(
       { userId, collectionIds: collection._id },
       { $pull: { collectionIds: collection._id } },

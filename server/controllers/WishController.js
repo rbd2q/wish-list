@@ -1,9 +1,10 @@
 import { validationResult } from 'express-validator';
-import { isObjectIdOrHexString } from 'mongoose';
+import mongoose, { isObjectIdOrHexString } from 'mongoose';
 
 import { RECENT_WISHES_LIMIT } from '../constants/wishes.js';
 import { HttpError } from '../errors/http-error.js';
 import Wish from '../models/Wish.js';
+import WishReservation from '../models/WishReservation.js';
 import { serializeWish } from '../serializers/wish.js';
 import { requireOwnCollection, setWishCollections } from '../services/collections.js';
 import { copyWish } from '../services/copy-wish.js';
@@ -31,6 +32,8 @@ export const getFullWishesList = async (req, res) => {
 };
 
 export const getAllMyWishes = async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+
   const filter = { userId: req.userId };
   const { collectionId, withoutCollection } = req.query;
 
@@ -145,11 +148,17 @@ export const updateCollections = async (req, res) => {
 };
 
 export const deleteItem = async (req, res) => {
-  const wish = await Wish.findOneAndDelete({
-    _id: validateId(req.params.id),
-    userId: req.userId,
+  const wishId = validateId(req.params.id);
+  const wish = await mongoose.connection.transaction(async (session) => {
+    const deletedWish = await Wish.findOneAndDelete({ _id: wishId, userId: req.userId }, { session });
+
+    if (!deletedWish) throw new HttpError(404, 'Wish not found');
+
+    await WishReservation.deleteOne({ _id: wishId }, { session });
+
+    return deletedWish;
   });
-  if (!wish) throw new HttpError(404, 'Wish not found');
+
   return res.status(201).json(serializeWish(wish, req.userId));
 };
 

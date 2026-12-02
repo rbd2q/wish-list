@@ -13,10 +13,12 @@ const schema = new mongoose.Schema(
       default: 'house',
     },
     color: { type: String, enum: COLLECTION_COLORS, default: 'emerald' },
+    shareToken: { type: String },
   },
   { timestamps: true },
 );
 
 schema.index({ userId: 1, createdAt: -1 });
+schema.index({ shareToken: 1 }, { unique: true, partialFilterExpression: { shareToken: { $type: 'string' } } });
 
 export default mongoose.model('Collection', schema);

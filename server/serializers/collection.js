@@ -9,5 +9,6 @@ export function serializeCollection(collection) {
     updatedAt: collection.updatedAt,
     wishCount: collection.wishCount ?? 0,
     previewImages: collection.previewImages ?? [],
+    isShared: !!collection.shareToken,
   };
 }

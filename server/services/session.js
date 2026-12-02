@@ -26,6 +26,30 @@ const getRefreshToken = (req) => {
   return typeof token === 'string' && /^[a-f0-9]{24}\.[a-f0-9]{64}$/.test(token) ? token : null;
 };
 
+const isRecentlyRotatedToken = (session, tokenHash, now) =>
+  session?.expiresAt > now &&
+  session.usedTokenHashes?.at(-1) === tokenHash &&
+  now.getTime() - session.rotatedAt?.getTime() < REFRESH_ROTATION_GRACE_MS;
+
+export const getRefreshSessionUserId = async (req) => {
+  const token = getRefreshToken(req);
+
+  if (!token) return null;
+
+  const now = new Date();
+  const session = await Session.findOne({ _id: token.split('.')[0], expiresAt: { $gt: now } })
+    .select('userId tokenHash rotatedAt expiresAt')
+    .slice('usedTokenHashes', -1)
+    .lean();
+  const tokenHash = hashToken(token);
+
+  if (session?.tokenHash === tokenHash || isRecentlyRotatedToken(session, tokenHash, now)) {
+    return session.userId.toString();
+  }
+
+  return null;
+};
+
 const setSessionCookies = (res, userId, token, expiresAt) => {
   const access = jwt.sign({ userId: userId.toString() }, config.get('jwt_secret_key'), {
     algorithm: 'HS256',
@@ -90,12 +114,8 @@ export const refreshSession = async (req, res) => {
   if (!session) {
     const family = await Session.findById(id).lean();
     const usedHashes = family?.usedTokenHashes ?? [];
-    const isConcurrentRefresh =
-      family?.expiresAt > now &&
-      usedHashes.at(-1) === tokenHash &&
-      now.getTime() - family.rotatedAt?.getTime() < REFRESH_ROTATION_GRACE_MS;
 
-    if (isConcurrentRefresh) {
+    if (isRecentlyRotatedToken(family, tokenHash, now)) {
       res.set('Retry-After', '1');
       throw new HttpError(409, 'Session refresh already in progress. Retry shortly.');
     }
