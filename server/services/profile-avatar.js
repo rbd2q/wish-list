@@ -51,7 +51,7 @@ export const deleteProfileAvatar = async (publicId) => {
   if (!publicId) return;
 
   try {
-    const { result } = await cloudinary.uploader.destroy(publicId, { timeout: 10000 });
+    const { result } = await cloudinary.uploader.destroy(publicId, { timeout: 10000, invalidate: true });
 
     if (!['ok', 'not found'].includes(result)) console.error('Profile photo cleanup failed', result);
   } catch (error) {

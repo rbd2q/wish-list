@@ -20,12 +20,25 @@ export const getCurrentUser = async (req, res) => {
 export const updateCurrentUser = async (req, res) => {
   const { fields, photo } = await parseProfileUpdate(req);
 
-  if (!photo) {
+  if (photo === undefined) {
     const user = await User.findByIdAndUpdate(req.userId, { $set: fields }, { returnDocument: 'after' });
 
     if (!user) throw new HttpError(404, 'User not found.');
 
     return res.json(serializeUser(user));
+  }
+
+  if (photo === null) {
+    const previousUser = await User.findByIdAndUpdate(
+      req.userId,
+      { $set: fields, $unset: { avatarUrl: 1, avatarPublicId: 1 } },
+      { returnDocument: 'before' },
+    );
+    if (!previousUser) throw new HttpError(404, 'User not found.');
+
+    await deleteProfileAvatar(previousUser.avatarPublicId);
+
+    return res.json({ ...serializeUser(previousUser), ...fields, avatarUrl: undefined });
   }
 
   if (!(await User.exists({ _id: req.userId }))) throw new HttpError(404, 'User not found.');

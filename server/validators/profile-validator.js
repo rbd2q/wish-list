@@ -53,7 +53,7 @@ export const parseProfileUpdate = async (req) => {
     fields.preferredCurrency = preferredCurrency;
   }
 
-  if (photo !== undefined) {
+  if (photo !== undefined && photo !== null) {
     if (!isMultipart || !(photo instanceof File) || !photo.size) {
       throw new HttpError(400, 'Choose a valid photo file.');
     }
@@ -61,7 +61,7 @@ export const parseProfileUpdate = async (req) => {
     if (photo.size > MAX_AVATAR_BYTES) {
       throw new HttpError(413, 'Choose a photo up to 5 MB.');
     }
-  } else if (!Object.keys(fields).length) {
+  } else if (photo === undefined && !Object.keys(fields).length) {
     throw new HttpError(400, 'Provide at least one profile field.');
   }
 
