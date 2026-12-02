@@ -1,6 +1,7 @@
 import './config/environment.js';
 
 import dns from 'dns';
+import { once } from 'node:events';
 import cookieParser from 'cookie-parser';
 dns.setDefaultResultOrder('ipv4first');
 
@@ -38,10 +39,11 @@ async function start() {
       serverSelectionTimeoutMS: 15000,
       connectTimeoutMS: 15000,
     });
-    app.listen(PORT, () => {
-      console.log(`APP HAS BEEN STARTED ON PORT ${PORT}`);
-      startPendingWishImageCleanup();
-    });
+    const server = app.listen(PORT);
+    await once(server, 'listening');
+
+    console.log(`APP HAS BEEN STARTED ON PORT ${PORT}`);
+    startPendingWishImageCleanup();
   } catch (e) {
     console.log('Server error', e.message);
     process.exit(1);
