@@ -1,10 +1,9 @@
+import { DEFAULT_CURRENCY, SUPPORTED_CURRENCIES } from '../constants/currencies.js';
 import { HttpError } from '../errors/http-error.js';
 import User from '../models/User.js';
 import Wish from '../models/Wish.js';
 import Analytics from '../models/Analytics.js';
 
-const SUPPORTED_CURRENCIES = ['USD', 'BYN', 'RUB'];
-const DEFAULT_CURRENCY = 'BYN';
 const PERCENTAGE_MULTIPLIER = 100;
 const PERCENTAGE_DECIMAL_PLACES = 1;
 const PRICE_DECIMAL_PLACES = 2;

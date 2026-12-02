@@ -56,12 +56,22 @@ const imageUserRateLimiter = rateLimit({
 export const parseRateLimiters = [resourceIpRateLimiter, parseUserRateLimiter];
 export const imageRateLimiters = [resourceIpRateLimiter, imageUserRateLimiter];
 
-export const imageDownloadRateLimiter = (req, res, next) => {
-  if (!Array.isArray(req.body?.imageUrls) || !req.body.imageUrls.length) return next();
-
+const limitImageRequests = (req, res, next) => {
   return resourceIpRateLimiter(req, res, (error) => {
     if (error) return next(error);
 
     return imageUserRateLimiter(req, res, next);
   });
+};
+
+export const imageDownloadRateLimiter = (req, res, next) => {
+  if (!Array.isArray(req.body?.imageUrls) || !req.body.imageUrls.length) return next();
+
+  return limitImageRequests(req, res, next);
+};
+
+export const profilePhotoUploadRateLimiter = (req, res, next) => {
+  if (!req.is('multipart/form-data')) return next();
+
+  return limitImageRequests(req, res, next);
 };

@@ -1,8 +1,11 @@
+import { DEFAULT_CURRENCY, SUPPORTED_CURRENCIES } from '../constants/currencies.js';
 import { HttpError } from '../errors/http-error.js';
 import Collection from '../models/Collection.js';
 import User from '../models/User.js';
 import Wish from '../models/Wish.js';
 import { serializeUser } from '../serializers/user.js';
+import { deleteProfileAvatar, uploadProfileAvatar } from '../services/profile-avatar.js';
+import { parseProfileUpdate } from '../validators/profile-validator.js';
 
 export const getCurrentUser = async (req, res) => {
   const user = await User.findById(req.userId);
@@ -14,6 +17,48 @@ export const getCurrentUser = async (req, res) => {
   return res.status(200).json(serializeUser(user));
 };
 
+export const updateCurrentUser = async (req, res) => {
+  const { fields, photo } = await parseProfileUpdate(req);
+
+  if (!photo) {
+    const user = await User.findByIdAndUpdate(req.userId, { $set: fields }, { returnDocument: 'after' });
+
+    if (!user) throw new HttpError(404, 'User not found.');
+
+    return res.json(serializeUser(user));
+  }
+
+  if (!(await User.exists({ _id: req.userId }))) throw new HttpError(404, 'User not found.');
+  
+  const avatar = await uploadProfileAvatar(photo);
+  let previousUser;
+
+  try {
+    previousUser = await User.findByIdAndUpdate(
+      req.userId,
+      { $set: { ...fields, ...avatar } },
+      { returnDocument: 'before' },
+    );
+
+  } catch (error) {
+    // A database error can arrive after the write was applied.
+    const saved = await User.exists({ _id: req.userId, avatarPublicId: avatar.avatarPublicId }).catch(() => undefined);
+
+    if (saved === null) await deleteProfileAvatar(avatar.avatarPublicId);
+    
+    throw error;
+  }
+
+  if (!previousUser) {
+    await deleteProfileAvatar(avatar.avatarPublicId);
+    throw new HttpError(404, 'User not found.');
+  }
+
+  await deleteProfileAvatar(previousUser.avatarPublicId);
+
+  return res.json({ ...serializeUser(previousUser), ...fields, avatarUrl: avatar.avatarUrl });
+};
+
 export const getCurrentUserStats = async (req, res) => {
   const userCurrency = await User.findById(req.userId).select('preferredCurrency');
 
@@ -21,7 +66,9 @@ export const getCurrentUserStats = async (req, res) => {
     throw new HttpError(404, 'Пользователь не найден');
   }
 
-  const currency = userCurrency.preferredCurrency;
+  const currency = SUPPORTED_CURRENCIES.includes(userCurrency.preferredCurrency)
+    ? userCurrency.preferredCurrency
+    : DEFAULT_CURRENCY;
   const [wishes, collectionCount] = await Promise.all([
     Wish.find({ userId: userCurrency._id }).select('prices -_id').lean(),
     Collection.countDocuments({ userId: userCurrency._id }),
