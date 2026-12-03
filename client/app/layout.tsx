@@ -1,9 +1,11 @@
 import '../styles/globals.css';
+import 'react-toastify/dist/ReactToastify.css';
+import 'react-phone-number-input/style.css';
 
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 
-import { Providers } from './providers';
+import { ToastContainer } from '@/shared/ui/toast';
 
 const inter = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-inter', display: 'swap' });
 
@@ -18,7 +20,8 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <html lang="en" className={inter.variable}>
       <body>
-        <Providers>{children}</Providers>
+        {children}
+        <ToastContainer />
       </body>
     </html>
   );

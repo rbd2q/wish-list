@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
 
-import { type Collection, CollectionCard } from '@/entities/collection';
+import { type Collection, CollectionCard, CollectionSharingStatus } from '@/entities/collection';
 import { DeleteCollection } from '@/features/delete-collection';
 import { navigationConfig } from '@/shared/config/navigation';
 
@@ -13,6 +13,7 @@ export const CollectionsList = ({ collections }: CollectionsListProps) => (
   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
     {collections.map((collection) => (
       <CollectionCard key={collection.id} collection={collection} href={navigationConfig.collection(collection.id)}>
+        <CollectionSharingStatus isShared={collection.isShared} />
         <div className="flex flex-wrap items-center gap-3 self-start border-t border-border pt-3">
           <Link
             href={navigationConfig.editCollection(collection.id)}

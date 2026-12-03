@@ -27,7 +27,7 @@ export const CollectionsContent = () => {
         <FolderPlus className="size-10 text-primary" aria-hidden="true" />
         <h2 className="text-xl font-semibold">Your first collection starts here</h2>
         <p className="max-w-md text-sm text-muted-foreground">
-          Group wishes by theme, event, or person. All collections are personal.
+          Group wishes by theme, event, or person. Your collections are private until you share them.
         </p>
         <ButtonLink href={navigationConfig.newCollection}>Create collection</ButtonLink>
       </div>

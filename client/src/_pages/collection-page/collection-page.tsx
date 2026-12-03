@@ -4,7 +4,7 @@ import { RequestError } from '@/shared/ui/request-error';
 
 import { useChangeMembership } from './api';
 import { MembershipAction, useCollectionDetails } from './model';
-import { CollectionContent, CollectionHeader, CollectionHeaderSkeleton } from './ui';
+import { CollectionContent, CollectionHeader, CollectionHeaderSkeleton, CollectionSharing } from './ui';
 
 interface CollectionPageProps {
   id: string;
@@ -49,7 +49,8 @@ export const CollectionPage = ({ id }: CollectionPageProps) => {
       ) : (
         <CollectionHeaderSkeleton collectionId={id} />
       )}
-      <div className="mx-auto w-full max-w-[1280px] px-5 py-6 md:px-8">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-5 py-6 md:px-8">
+        {collection && <CollectionSharing collection={collection} />}
         <CollectionContent
           items={items}
           currency={currency}

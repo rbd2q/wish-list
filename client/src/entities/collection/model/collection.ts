@@ -71,6 +71,7 @@ export interface Collection {
   icon: CollectionIcon;
   color: CollectionColor;
   wishCount: number;
+  isShared: boolean;
   previewImages: string[];
   createdAt: string;
   updatedAt: string;

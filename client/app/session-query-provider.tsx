@@ -8,7 +8,7 @@ import { getApiErrorMessage } from '@/shared/api';
 import { showErrorToast } from '@/shared/lib/notifications';
 import { FCWithChildren } from '@/shared/lib/react';
 
-const SessionQueryCache: FCWithChildren = ({ children }) => {
+const QueryCacheProvider: FCWithChildren = ({ children }) => {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -40,5 +40,7 @@ const SessionQueryCache: FCWithChildren = ({ children }) => {
 export const SessionQueryProvider: FCWithChildren = ({ children }) => {
   const { userId } = useContext(AuthContext);
 
-  return <SessionQueryCache key={userId ?? 'guest'}>{children}</SessionQueryCache>;
+  return <QueryCacheProvider key={userId ?? 'guest'}>{children}</QueryCacheProvider>;
 };
+
+export const PublicWishlistQueryProvider = QueryCacheProvider;

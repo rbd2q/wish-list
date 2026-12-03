@@ -6,7 +6,7 @@ import { getUserInitials } from './get-user-initials';
 interface UserAvatarProps {
   user: {
     name?: string;
-    email: string;
+    email?: string;
     avatarUrl?: string;
   };
   previewUrl?: string;
