@@ -3,7 +3,11 @@ export const navigationConfig = {
   auth: '/auth',
   wishlist: '/wish-list',
   wish: (id: string) => `/wish-list/${encodeURIComponent(id)}`,
-  editWish: (id: string) => `/wish-list/${encodeURIComponent(id)}/edit`,
+  editWish: (id: string, from?: string) => {
+    const path = `/wish-list/${encodeURIComponent(id)}/edit`;
+
+    return from ? `${path}?${new URLSearchParams({ from })}` : path;
+  },
   addWish: '/wish-list/add',
   collections: '/collections',
   sharedWishlist: (token: string) => `/shared/wishlist/${encodeURIComponent(token)}`,

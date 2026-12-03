@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { AddWishPage } from '@/_pages/add-wish-page';
+import { WishFormPage } from '@/_pages/wish-form-page';
 
 export const metadata: Metadata = {
   title: 'Edit Wish',
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 export default async function EditWishRoute({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
-  return <AddWishPage id={id} />;
+  return <WishFormPage id={id} />;
 }

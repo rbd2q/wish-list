@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { Check, Pencil, RotateCcw, Trash2 } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 
 import type { WishListItemType } from '@/entities/wish';
 import { navigationConfig } from '@/shared/config/navigation';
@@ -24,6 +25,7 @@ export const WishOwnerActions = ({
   variant = WishOwnerActionsVariant.DEFAULT,
   onDeleted,
 }: WishOwnerActionsProps) => {
+  const pathname = usePathname();
   const { mutate: deleteWish, isPending: isDeleting } = useDeleteItem();
   const { mutate: completeWish, isPending: isCompleting } = useMarkAsCompleted();
   const { mutate: restoreWish, isPending: isRestoring } = useRestoreWish();
@@ -41,7 +43,9 @@ export const WishOwnerActions = ({
 
   return (
     <div className={clsx('flex', isCompact ? 'shrink-0 items-center gap-2' : 'flex-wrap gap-3')}>
-      <ButtonLink href={navigationConfig.editWish(wish.id)} aria-label={isCompact ? `Edit ${wish.title}` : undefined}>
+      <ButtonLink
+        href={navigationConfig.editWish(wish.id, pathname)}
+        aria-label={isCompact ? `Edit ${wish.title}` : undefined}>
         <Pencil size={18} aria-hidden="true" />
         {isCompact ? null : 'Edit wish'}
       </ButtonLink>

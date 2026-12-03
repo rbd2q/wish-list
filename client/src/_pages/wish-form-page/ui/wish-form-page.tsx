@@ -8,28 +8,26 @@ import { useGetMyWishItem } from '@/entities/wish';
 import { navigationConfig } from '@/shared/config/navigation';
 import { RequestError } from '@/shared/ui/request-error';
 
+import { getEditReturnUrl } from '../lib/get-edit-return-url';
 import { AddItemForm } from './add-item-form';
 
-interface AddWishPageProps {
+interface WishFormPageProps {
   id?: string;
 }
 
-export const AddWishPage = ({ id }: AddWishPageProps) => {
+export const WishFormPage = ({ id }: WishFormPageProps) => {
   const { push } = useRouter();
   const searchParams = useSearchParams();
   const collectionId = searchParams.get('collectionId') ?? undefined;
+  const from = searchParams.get('from');
 
   const { data: wish, isLoading, isError, refetch } = useGetMyWishItem(id ?? '');
   const { data: user, isLoading: isUserLoading, isError: isUserError, refetch: refetchUser } = useCurrentUser();
 
-  const returnToWishlist = () => {
-    push(
-      id
-        ? navigationConfig.wish(id)
-        : collectionId
-          ? navigationConfig.collection(collectionId)
-          : navigationConfig.wishlist,
-    );
+  const handleReturn = () => {
+    if (!id) return push(collectionId ? navigationConfig.collection(collectionId) : navigationConfig.wishlist);
+
+    push(getEditReturnUrl(from, window.location.origin) ?? navigationConfig.wish(id));
   };
 
   const handleRetry = () => {
@@ -64,7 +62,7 @@ export const AddWishPage = ({ id }: AddWishPageProps) => {
       wish={id ? wish : undefined}
       preferredCurrency={user.preferredCurrency}
       collectionId={collectionId}
-      onBack={returnToWishlist}
+      onBack={handleReturn}
     />
   );
 };

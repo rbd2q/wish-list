@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 
-import { AddWishPage } from '@/_pages/add-wish-page';
+import { WishFormPage } from '@/_pages/wish-form-page';
 
 export const metadata: Metadata = {
   title: 'Add Wish',
 };
 
-const AddWishRoute = () => <AddWishPage />;
+const AddWishRoute = () => <WishFormPage />;
 
 export default AddWishRoute;

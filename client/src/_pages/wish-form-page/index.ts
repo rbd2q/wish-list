@@ -1,0 +1,1 @@
+export { WishFormPage } from './ui';

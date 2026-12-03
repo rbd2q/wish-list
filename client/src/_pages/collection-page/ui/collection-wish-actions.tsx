@@ -1,4 +1,5 @@
 import { ExternalLink, Pencil } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 
 import type { WishListItemType } from '@/entities/wish';
 import { navigationConfig } from '@/shared/config/navigation';
@@ -14,6 +15,8 @@ interface CollectionWishActionsProps {
 }
 
 export const CollectionWishActions = ({ wish, onRemove, isRemoving }: CollectionWishActionsProps) => {
+  const pathname = usePathname();
+
   const storeUrl = getStoreUrl(wish.url);
   const isExcludedFromSharing = wish.isHidden !== false || wish.isCompleted !== false;
 
@@ -36,7 +39,7 @@ export const CollectionWishActions = ({ wish, onRemove, isRemoving }: Collection
           </span>
         )}
         <ButtonLink
-          href={navigationConfig.editWish(wish.id)}
+          href={navigationConfig.editWish(wish.id, pathname)}
           aria-label={`Edit ${wish.title}`}
           className="size-8! min-h-8! rounded-lg! bg-surface-secondary! p-0! text-muted-foreground! [&_svg]:size-4!">
           <Pencil aria-hidden="true" />
