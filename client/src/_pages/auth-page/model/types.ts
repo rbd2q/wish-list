@@ -10,4 +10,5 @@ export interface SignUpResource extends SignInResource {
   preferredCurrency: CurrencyEnum;
   birthDate?: string;
   phone?: string;
+  photo?: File | null;
 }

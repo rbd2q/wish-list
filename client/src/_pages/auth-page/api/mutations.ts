@@ -36,7 +36,15 @@ export const useSignUp = (): UseMutationResult<void, unknown, SignUpResource> =>
   return useMutation({
     mutationKey: AUTH_MUTATION_KEYS.signUp,
     mutationFn: async (formData: SignUpResource) => {
-      await api.post('/api/auth/register', formData);
+      const { photo, ...registration } = formData;
+      const url = '/api/auth/register';
+
+      if (photo) {
+        await api.postForm(url, { ...registration, photo });
+      } else {
+        await api.post(url, registration);
+      }
+
       showSuccessToast('User created');
       try {
         const data = await signInSession({ email: formData.email, password: formData.password });

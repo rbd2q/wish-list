@@ -2,6 +2,7 @@ import { getLocalTimeZone, parseDate, today } from '@internationalized/date';
 import { isValidPhoneNumber } from 'react-phone-number-input';
 import { object, type ObjectSchema, string } from 'yup';
 
+import { profilePhotoSchema } from '@/features/select-profile-photo';
 import { CurrencyEnum } from '@/shared/lib/currency';
 
 import { SignUpResource } from '../types';
@@ -24,6 +25,7 @@ export const signUpSchema: ObjectSchema<SignUpResource> = object({
         return false;
       }
     }),
+  photo: profilePhotoSchema,
   phone: string()
     .transform((value) => value || undefined)
     .optional()

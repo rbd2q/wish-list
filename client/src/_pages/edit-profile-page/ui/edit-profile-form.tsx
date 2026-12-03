@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 
 import type { UserResource } from '@/entities/session';
+import { ProfilePhotoField } from '@/features/select-profile-photo';
 import { navigationConfig } from '@/shared/config/navigation';
 import { CURRENCY_OPTIONS } from '@/shared/lib/currency';
 import { Button } from '@/shared/ui/button';
@@ -13,7 +14,6 @@ import { FormSelect } from '@/shared/ui/form-select';
 
 import { useSaveProfile } from '../api';
 import { type EditProfileValues, profileSchema } from '../model';
-import { ProfilePhotoField } from './profile-photo-field';
 
 interface EditProfileFormProps {
   user: UserResource;
@@ -32,6 +32,7 @@ export const EditProfileForm = ({ user }: EditProfileFormProps) => {
     defaultValues: {
       name: user.name ?? '',
       preferredCurrency: user.preferredCurrency,
+      photo: user.avatarUrl ? undefined : null,
     },
   });
 
@@ -47,7 +48,7 @@ export const EditProfileForm = ({ user }: EditProfileFormProps) => {
     const changes = {
       name: dirtyFields.name ? name : undefined,
       preferredCurrency: dirtyFields.preferredCurrency ? preferredCurrency : undefined,
-      photo,
+      photo: dirtyFields.photo ? photo : undefined,
     };
 
     saveProfile(changes, { onSuccess: goToProfile });
@@ -55,7 +56,14 @@ export const EditProfileForm = ({ user }: EditProfileFormProps) => {
 
   return (
     <form className="flex flex-col gap-4" onSubmit={handleSubmit(handleSave)} noValidate aria-busy={isSaving}>
-      <ProfilePhotoField control={control} user={user} isDisabled={isSaving} />
+      <ProfilePhotoField
+        control={control}
+        name="photo"
+        user={user}
+        isDisabled={isSaving}
+        label="Profile photo"
+        className="rounded-2xl border border-border bg-surface p-5 sm:p-6"
+      />
       <fieldset
         className="min-w-0 rounded-2xl border border-border bg-surface p-5 sm:p-6"
         disabled={isSaving}

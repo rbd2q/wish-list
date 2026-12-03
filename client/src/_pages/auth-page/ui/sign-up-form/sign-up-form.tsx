@@ -2,6 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Mail, User } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 
+import { ProfilePhotoField } from '@/features/select-profile-photo';
 import { CURRENCY_OPTIONS, CurrencyEnum } from '@/shared/lib/currency';
 import { Button } from '@/shared/ui/button';
 import { FormDatePicker } from '@/shared/ui/form-date-picker';
@@ -19,17 +20,26 @@ export const SignUpForm = () => {
   const { control, handleSubmit } = useForm<SignUpResource>({
     disabled: isSigningUp,
     resolver: yupResolver(signUpSchema),
-    defaultValues: { preferredCurrency: CurrencyEnum.BYN },
+    defaultValues: { preferredCurrency: CurrencyEnum.BYN, photo: null },
   });
+
   const handleFormSubmit = (formData: SignUpResource) => signUp(formData);
 
   return (
-    <form onSubmit={handleSubmit(handleFormSubmit)} noValidate>
+    <form onSubmit={handleSubmit(handleFormSubmit)} noValidate aria-busy={isSigningUp}>
       <div className="mb-7">
         <h1 className="text-2xl font-semibold tracking-tight">Create account</h1>
         <p className="mt-2 text-sm text-muted-foreground">Start organizing what you love</p>
       </div>
       <fieldset disabled={isSigningUp} className="min-w-0">
+        <ProfilePhotoField
+          control={control}
+          name="photo"
+          isDisabled={isSigningUp}
+          label="Profile photo (optional)"
+          className="mb-5"
+          avatarClassName="size-14 sm:size-16"
+        />
         <FormField htmlFor="name" label="Full name" required>
           <FormInput
             id="name"

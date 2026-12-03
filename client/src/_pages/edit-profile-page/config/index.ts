@@ -1,1 +1,1 @@
-export { PROFILE_AVATAR_CONFIG, PROFILE_NAME_MAX_LENGTH } from './profile';
+export { PROFILE_NAME_MAX_LENGTH } from './profile';
