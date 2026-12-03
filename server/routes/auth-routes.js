@@ -1,6 +1,6 @@
-import { Router } from 'express';
-import { checkAuth } from '../utils/check-auth.js';
+import express, { Router } from 'express';
 
+import { MAX_PROFILE_MULTIPART_BYTES } from '../config/profile-upload.js';
 import * as AuthController from '../controllers/AuthController.js';
 import {
   loginAccountRateLimiter,
@@ -8,6 +8,7 @@ import {
   refreshIpRateLimiter,
   registerRateLimiter,
 } from '../middleware/rate-limits.js';
+import { checkAuth } from '../utils/check-auth.js';
 import { loginValidator, registerValidator } from '../validators/auth-validator.js';
 
 const router = Router();
@@ -19,7 +20,13 @@ router.use((req, res, next) => {
 });
 
 // api/auth/register
-router.post('/register', registerRateLimiter, registerValidator, AuthController.register);
+router.post(
+  '/register',
+  registerRateLimiter,
+  express.raw({ type: 'multipart/form-data', limit: MAX_PROFILE_MULTIPART_BYTES }),
+  registerValidator,
+  AuthController.register,
+);
 
 // api/auth/login
 router.post('/login', loginIpRateLimiter, loginAccountRateLimiter, loginValidator, AuthController.login);

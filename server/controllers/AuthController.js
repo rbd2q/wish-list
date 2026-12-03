@@ -1,8 +1,12 @@
+import bcrypt from 'bcryptjs';
 import { validationResult } from 'express-validator';
+
 import { HttpError } from '../errors/http-error.js';
 import User from '../models/User.js';
-import bcrypt from 'bcryptjs';
+import { deleteProfileAvatar, uploadProfileAvatar } from '../services/profile-avatar.js';
 import { clearSessionCookie, createSession, refreshSession, revokeSession } from '../services/session.js';
+
+const EMAIL_ALREADY_TAKEN_MESSAGE = 'This e-mail has been already taken';
 
 export const login = async (req, res) => {
   const errors = validationResult(req);
@@ -35,12 +39,34 @@ export const register = async (req, res) => {
   const candidate = await User.findOne({ email });
 
   if (candidate) {
-    throw new HttpError(400, 'This e-mail has been already taken');
+    throw new HttpError(400, EMAIL_ALREADY_TAKEN_MESSAGE);
   }
 
   const hashedPassword = await bcrypt.hash(password, 12);
   const user = new User({ name, email, password: hashedPassword, preferredCurrency, birthDate, phone });
-  await user.save();
+
+  if (req.registrationPhoto) {
+    await user.validate();
+    const avatar = await uploadProfileAvatar(req.registrationPhoto);
+    user.set(avatar);
+  }
+
+  try {
+    await user.save();
+  } catch (error) {
+    if (user.avatarPublicId) {
+      // A database error can arrive after the write was applied.
+      const saved = await User.exists({ _id: user._id, avatarPublicId: user.avatarPublicId }).catch(() => undefined);
+
+      if (saved === null) await deleteProfileAvatar(user.avatarPublicId);
+    }
+
+    if (error.code === 11000 && error.keyPattern?.email) {
+      throw new HttpError(400, EMAIL_ALREADY_TAKEN_MESSAGE);
+    }
+
+    throw error;
+  }
 
   res.status(201).json({ message: 'User has been created!' });
 };
