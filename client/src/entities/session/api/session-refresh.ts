@@ -13,7 +13,7 @@ export const waitForPendingRefresh = async () => {
   try {
     await refreshPromise;
   } catch {
-    // Logout must still clear cookies when refresh fails.
+    // Sign-in and logout can continue after a failed refresh has settled.
   }
 };
 
@@ -28,6 +28,9 @@ const refreshAccess = () => {
 };
 
 export const installSessionRefresh = (onExpired: () => void) => {
+  let isActive = true;
+  const canRefresh = (config: SessionRequestConfig) => isActive && !config.signal?.aborted;
+
   const responseInterceptor = api.interceptors.response.use(undefined, async (error: unknown) => {
     if (!isAxiosError(error) || error.response?.status !== 401 || !error.config) {
       throw error;
@@ -35,7 +38,7 @@ export const installSessionRefresh = (onExpired: () => void) => {
 
     const config = error.config as SessionRequestConfig;
 
-    if (EXCLUDED_PATHS.includes(config.url ?? '')) {
+    if (EXCLUDED_PATHS.includes(config.url ?? '') || !canRefresh(config)) {
       throw error;
     }
 
@@ -47,12 +50,14 @@ export const installSessionRefresh = (onExpired: () => void) => {
     try {
       await refreshAccess();
     } catch (refreshError) {
-      if (isAxiosError(refreshError) && refreshError.response?.status === 401) {
+      if (isAxiosError(refreshError) && refreshError.response?.status === 401 && canRefresh(config)) {
         onExpired();
       }
 
       throw refreshError;
     }
+
+    if (!canRefresh(config)) throw error;
 
     config.sessionRetried = true;
 
@@ -60,6 +65,7 @@ export const installSessionRefresh = (onExpired: () => void) => {
   });
 
   return () => {
+    isActive = false;
     api.interceptors.response.eject(responseInterceptor);
   };
 };

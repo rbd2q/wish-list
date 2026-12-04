@@ -1,14 +1,14 @@
 import clsx from 'clsx';
 
-import type { WishListItemType } from '@/entities/wish';
+import type { WishCatalogItem } from '@/entities/wish';
 import type { CurrencyEnum } from '@/shared/lib/currency';
 
 import { useIdeasMasonry } from '../model';
 import { IdeasCard } from './ideas-card';
 
 interface IdeasGridProps {
-  items: WishListItemType[];
-  preferredCurrency: CurrencyEnum;
+  items: WishCatalogItem[];
+  preferredCurrency?: CurrencyEnum;
 }
 
 export const IdeasGrid = ({ items, preferredCurrency }: IdeasGridProps) => {

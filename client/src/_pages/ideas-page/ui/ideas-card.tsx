@@ -1,19 +1,20 @@
 import Link from 'next/link';
 
-import type { WishListItemType } from '@/entities/wish';
+import type { WishCatalogItem } from '@/entities/wish';
 import { navigationConfig } from '@/shared/config/navigation';
 import { type CurrencyEnum, formatPrice } from '@/shared/lib/currency';
 
 import { IdeasImage } from './ideas-image';
 
 interface IdeasCardProps {
-  item: WishListItemType;
-  preferredCurrency: CurrencyEnum;
+  item: WishCatalogItem;
+  preferredCurrency?: CurrencyEnum;
 }
 
 export const IdeasCard = ({ item, preferredCurrency }: IdeasCardProps) => {
   const coverImageUrl = item.imageUrls[0];
-  const price = formatPrice(item.prices?.[preferredCurrency], preferredCurrency) ?? 'Price not specified';
+  const currency = preferredCurrency ?? item.primaryCurrency;
+  const price = formatPrice(item.prices?.[currency], currency) ?? 'Price not specified';
 
   return (
     <article className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface">

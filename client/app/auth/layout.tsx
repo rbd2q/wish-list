@@ -1,7 +1,7 @@
 import type { FCWithChildren } from '@/shared/lib/react';
 
-import { AccountProviders } from '../providers';
+import { QueryCacheProvider } from '../session-query-provider';
 
-const AuthLayout: FCWithChildren = ({ children }) => <AccountProviders>{children}</AccountProviders>;
+const AuthLayout: FCWithChildren = ({ children }) => <QueryCacheProvider>{children}</QueryCacheProvider>;
 
 export default AuthLayout;

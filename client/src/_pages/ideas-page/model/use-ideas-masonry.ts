@@ -1,9 +1,9 @@
 import { usePositioner } from 'masonic';
 import { useLayoutEffect, useReducer, useRef, useState } from 'react';
 
-import type { WishListItemType } from '@/entities/wish';
+import type { WishCatalogItem } from '@/entities/wish';
 
-export const useIdeasMasonry = (items: WishListItemType[]) => {
+export const useIdeasMasonry = (items: WishCatalogItem[]) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [, updateLayout] = useReducer((revision: number) => revision + 1, 0);

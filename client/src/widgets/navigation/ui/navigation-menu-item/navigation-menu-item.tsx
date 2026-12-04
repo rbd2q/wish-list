@@ -3,8 +3,6 @@ import { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { navigationConfig } from '@/shared/config/navigation';
-
 interface NavigationMenuItemProps {
   href: string;
   label: string;
@@ -16,10 +14,7 @@ interface NavigationMenuItemProps {
 export const NavigationMenuItem = ({ href, label, icon: Icon, onClick, className }: NavigationMenuItemProps) => {
   const pathname = usePathname();
 
-  const isActive =
-    pathname === href ||
-    pathname.startsWith(href + '/') ||
-    (pathname === navigationConfig.home && href === navigationConfig.wishlist);
+  const isActive = pathname === href || pathname.startsWith(href + '/');
 
   return (
     <Link

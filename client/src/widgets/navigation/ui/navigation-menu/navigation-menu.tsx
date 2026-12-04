@@ -11,7 +11,7 @@ import { NavigationMenuItem } from '../navigation-menu-item';
 const navigationItems = [
   { href: navigationConfig.wishlist, label: 'My Wishlist', icon: Heart },
   { href: navigationConfig.collections, label: 'Collections', icon: LayoutGrid },
-  { href: navigationConfig.ideas, label: 'Ideas', icon: Lightbulb },
+  { href: navigationConfig.home, label: 'Ideas', icon: Lightbulb },
   { href: navigationConfig.profile, label: 'Profile', icon: UserRound },
 ];
 

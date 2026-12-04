@@ -6,11 +6,17 @@ import { checkAuth, optionalAuth } from '../utils/check-auth.js';
 
 const router = Router();
 
+const preventWishReadCaching = (req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+
+  return next();
+};
+
 // api/wish
 router.get('/', checkAuth, WishController.getAllMyWishes);
 
 // api/wish/ideas
-router.get('/ideas', checkAuth, WishController.getFullWishesList);
+router.get('/ideas', preventWishReadCaching, optionalAuth, WishController.getIdeas);
 router.get('/recent', checkAuth, WishController.getRecentMyWishes);
 
 router.post(
@@ -22,7 +28,7 @@ router.post(
 );
 
 // api/wish/:id
-router.get('/:id', optionalAuth, WishController.getWishListItem);
+router.get('/:id', preventWishReadCaching, optionalAuth, WishController.getWishListItem);
 
 // api/wish/create
 router.post('/create', checkAuth, imageDownloadRateLimiter, WishController.create);

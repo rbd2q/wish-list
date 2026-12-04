@@ -1,17 +1,21 @@
 import { DEFAULT_WISH_PRIORITY } from '../constants/wishes.js';
 
+export const serializePublicWish = (wish) => ({
+  id: wish._id.toString(),
+  title: wish.title,
+  description: wish.description,
+  url: wish.url,
+  prices: wish.prices ?? {},
+  primaryCurrency: wish.primaryCurrency,
+  imageUrls: wish.imageUrls ?? [],
+});
+
 export const serializeWish = (wish, viewerId) => {
   if (!wish) return null;
 
   const data = {
-    id: wish._id.toString(),
-    title: wish.title,
+    ...serializePublicWish(wish),
     isHidden: wish.isHidden,
-    description: wish.description,
-    url: wish.url,
-    prices: wish.prices ?? {},
-    primaryCurrency: wish.primaryCurrency,
-    imageUrls: wish.imageUrls ?? [],
     tags: wish.tags,
     date: wish.date,
     userId: wish.userId?.toString(),

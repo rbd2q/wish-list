@@ -4,9 +4,9 @@ import { api } from '@/shared/api';
 
 import { waitForPendingRefresh } from './session-refresh';
 
-export const getSession = async (): Promise<string | null> => {
+export const getSession = async (signal: AbortSignal): Promise<string | null> => {
   try {
-    const { data } = await api.get<{ userId: string }>('/api/auth/session');
+    const { data } = await api.get<{ userId: string }>('/api/auth/session', { signal });
 
     return data.userId;
   } catch (error) {
@@ -24,7 +24,6 @@ export const endSession = async () => {
 };
 
 export const signInSession = async (credentials: { email: string; password: string }) => {
-  const { data } = await api.post<{ userId: string }>('/api/auth/login', credentials);
-
-  return data;
+  await waitForPendingRefresh();
+  await api.post('/api/auth/login', credentials);
 };

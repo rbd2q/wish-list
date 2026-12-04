@@ -1,7 +1,9 @@
-import { ShoppingBag } from 'lucide-react';
+import { Plus, ShoppingBag } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useContext } from 'react';
 
-import { PricesBlock, type WishListItemType } from '@/entities/wish';
+import { AuthContext } from '@/entities/session';
+import { PricesBlock, type WishCatalogItem, type WishListItemType } from '@/entities/wish';
 import { AddToWishlistButton } from '@/features/add-to-wishlist';
 import { WishOwnerActions } from '@/features/manage-wish';
 import { navigationConfig } from '@/shared/config/navigation';
@@ -16,16 +18,18 @@ import { WishGallery } from './wish-gallery';
 import { WishSource } from './wish-source';
 
 interface WishDetailsProps {
-  wish: WishListItemType;
+  wish: WishCatalogItem | WishListItemType;
   preferredCurrency: CurrencyEnum;
-  isOwner: boolean;
 }
 
-export const WishDetails = ({ wish, preferredCurrency, isOwner }: WishDetailsProps) => {
+export const WishDetails = ({ wish, preferredCurrency }: WishDetailsProps) => {
   const { replace } = useRouter();
+  const { userId, isAuthenticated } = useContext(AuthContext);
 
   const sourceUrl = getStoreUrl(wish.url);
-  const collectionIds = wish.collectionIds ?? [];
+  const accountWish = isAuthenticated && 'userId' in wish ? wish : undefined;
+  const isOwner = !!accountWish && accountWish.userId === userId;
+  const collectionIds = accountWish?.collectionIds ?? [];
   const hasCollections = isOwner && !!collectionIds.length;
 
   const handleDeleted = () => replace(navigationConfig.wishlist);
@@ -40,7 +44,7 @@ export const WishDetails = ({ wish, preferredCurrency, isOwner }: WishDetailsPro
         </div>
         <WishDescription description={wish.description} />
         <WishSource sourceUrl={sourceUrl} />
-        <WishAddedDate date={wish.date} />
+        {accountWish ? <WishAddedDate date={accountWish.date} /> : null}
         {hasCollections ? <WishCollections collectionIds={collectionIds} /> : null}
         <div className="space-y-3">
           {sourceUrl ? (
@@ -50,7 +54,16 @@ export const WishDetails = ({ wish, preferredCurrency, isOwner }: WishDetailsPro
               <span className="sr-only"> (opens in a new tab)</span>
             </ButtonLink>
           ) : null}
-          {isOwner ? <WishOwnerActions wish={wish} onDeleted={handleDeleted} /> : <AddToWishlistButton wish={wish} />}
+          {isOwner ? (
+            <WishOwnerActions wish={accountWish} onDeleted={handleDeleted} />
+          ) : isAuthenticated ? (
+            <AddToWishlistButton wish={wish} />
+          ) : (
+            <ButtonLink href={navigationConfig.authForWish(wish.id)} className="w-full">
+              <Plus size={18} aria-hidden="true" />
+              Sign in to add to your wishlist
+            </ButtonLink>
+          )}
         </div>
       </div>
     </article>

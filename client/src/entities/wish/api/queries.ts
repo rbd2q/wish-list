@@ -1,8 +1,9 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 
 import { useApi } from '@/shared/api';
 
-import { WishListItemType } from '../model';
+import type { WishCatalogItem, WishListItemType } from '../model';
 import { WISHLIST_QUERY_KEYS } from './query-keys';
 
 export const useGetMyWishlist = (): UseQueryResult<WishListItemType[]> => {
@@ -19,7 +20,7 @@ export const useGetMyWishlist = (): UseQueryResult<WishListItemType[]> => {
   });
 };
 
-export const useGetMyWishItem = (itemId: string): UseQueryResult<WishListItemType> => {
+export const useGetWishItem = (itemId: string): UseQueryResult<WishCatalogItem | WishListItemType | null> => {
   const api = useApi();
 
   return useQuery({
@@ -27,21 +28,29 @@ export const useGetMyWishItem = (itemId: string): UseQueryResult<WishListItemTyp
     enabled: !!itemId,
     meta: { errorMessage: 'Could not load the wish.' },
     queryFn: async ({ signal }) => {
-      const { data } = await api.get<WishListItemType>(`/api/wish/${itemId}`, { signal });
+      try {
+        const { data } = await api.get<WishCatalogItem | WishListItemType>(`/api/wish/${encodeURIComponent(itemId)}`, {
+          signal,
+        });
 
-      return data;
+        return data;
+      } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 404) return null;
+
+        throw error;
+      }
     },
   });
 };
 
-export const useGetAllItems = (): UseQueryResult<WishListItemType[]> => {
+export const useGetIdeas = (): UseQueryResult<WishCatalogItem[]> => {
   const api = useApi();
 
   return useQuery({
     queryKey: WISHLIST_QUERY_KEYS.ideas,
     meta: { errorMessage: 'Could not load ideas.' },
     queryFn: async ({ signal }) => {
-      const { data } = await api.get<WishListItemType[]>(`/api/wish/ideas`, { signal });
+      const { data } = await api.get<WishCatalogItem[]>(`/api/wish/ideas`, { signal });
 
       return data;
     },

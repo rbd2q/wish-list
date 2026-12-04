@@ -5,7 +5,7 @@ import { RECENT_WISHES_LIMIT } from '../constants/wishes.js';
 import { HttpError } from '../errors/http-error.js';
 import Wish from '../models/Wish.js';
 import WishReservation from '../models/WishReservation.js';
-import { serializeWish } from '../serializers/wish.js';
+import { serializePublicWish, serializeWish } from '../serializers/wish.js';
 import { requireOwnCollection, setWishCollections } from '../services/collections.js';
 import { copyWish } from '../services/copy-wish.js';
 import { createWish } from '../services/create-wish.js';
@@ -17,18 +17,11 @@ import { parseProduct } from '../utils/parse-product.js';
 import { validateCollectionIds, validateId } from '../validators/collection-validator.js';
 import { validateWishCreate, validateWishUpdate } from '../validators/wish-validator.js';
 
-export const getFullWishesList = async (req, res) => {
-  const errors = validationResult(req);
+export const getIdeas = async (req, res) => {
+  const excludedUserIds = req.userId ? [null, req.userId] : [null];
+  const wishes = await Wish.find({ isHidden: false, userId: { $exists: true, $nin: excludedUserIds } });
 
-  if (!errors.isEmpty()) {
-    throw new HttpError(400, 'Something went wrong while getting wishlist items', errors.array());
-  }
-
-  const wishes = await Wish.find({ isHidden: false });
-  //TODO find out if there is a better way for filtering array
-  const filteredArray = wishes.filter((item) => item.userId && item.userId.toString() !== req.userId);
-
-  return res.status(200).json(filteredArray.map((wish) => serializeWish(wish)));
+  return res.json(wishes.map(serializePublicWish));
 };
 
 export const getAllMyWishes = async (req, res) => {
@@ -68,7 +61,7 @@ export const getWishListItem = async (req, res) => {
     throw new HttpError(404, 'This item does not exist');
   }
 
-  return res.json(serializeWish(wish, req.userId));
+  return res.json(req.userId ? serializeWish(wish, req.userId) : serializePublicWish(wish));
 };
 
 export const create = async (req, res) => {

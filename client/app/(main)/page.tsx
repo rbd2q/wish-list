@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 
-import { WishListPage } from '@/_pages/wish-list-page';
+import { IdeasPage } from '@/_pages/ideas-page';
 
 export const metadata: Metadata = {
-  title: 'My Wishlist',
+  title: 'Ideas',
 };
 
-const Home = () => <WishListPage />;
+const IdeasRoute = () => <IdeasPage />;
 
-export default Home;
+export default IdeasRoute;

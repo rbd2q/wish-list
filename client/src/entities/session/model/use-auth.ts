@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getApiErrorMessage } from '@/shared/api';
 import { showErrorToast } from '@/shared/lib/notifications';
@@ -12,44 +12,60 @@ export const useAuth = () => {
     isReady: false,
     error: false,
   });
+  const sessionCheck = useRef<AbortController | null>(null);
 
-  const login = useCallback((userId: string | null) => {
-    setSession({ userId, isReady: true, error: false });
+  const clearSession = useCallback(() => {
+    sessionCheck.current?.abort();
+    setSession({ userId: null, isReady: true, error: false });
   }, []);
 
   const refreshSession = useCallback(async () => {
-    try {
-      const userId = await getSession();
+    sessionCheck.current?.abort();
 
-      setSession({ userId, isReady: true, error: false });
+    const controller = new AbortController();
+    sessionCheck.current = controller;
+
+    try {
+      const userId = await getSession(controller.signal);
+
+      if (!controller.signal.aborted) {
+        setSession({ userId, isReady: true, error: false });
+      }
     } catch {
-      setSession((current) => ({ ...current, error: true, isReady: false }));
+      if (!controller.signal.aborted) {
+        setSession((current) => ({ ...current, error: true, isReady: false }));
+      }
+    } finally {
+      if (sessionCheck.current === controller) {
+        sessionCheck.current = null;
+      }
     }
   }, []);
 
   const logout = useCallback(async () => {
     try {
       await endSession();
-      login(null);
+      clearSession();
     } catch (error) {
       showErrorToast(getApiErrorMessage(error, 'Unable to sign out. Please try again.'));
     }
-  }, [login]);
+  }, [clearSession]);
 
   useEffect(() => {
     const initializeSession = async () => {
       await refreshSession();
     };
 
-    const uninstallRefresh = installSessionRefresh(() => login(null));
+    const uninstallRefresh = installSessionRefresh(clearSession);
     window.addEventListener('focus', refreshSession);
     initializeSession();
 
     return () => {
+      sessionCheck.current?.abort();
       uninstallRefresh();
       window.removeEventListener('focus', refreshSession);
     };
-  }, [login, refreshSession]);
+  }, [clearSession, refreshSession]);
 
-  return { ...session, login, logout, refreshSession };
+  return { ...session, logout, refreshSession };
 };

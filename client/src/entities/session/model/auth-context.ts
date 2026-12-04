@@ -2,16 +2,20 @@ import { createContext } from 'react';
 
 interface AuthContextType {
   userId: string | null;
-  login: (userId: string) => void;
   logout: () => Promise<void>;
   isAuthenticated: boolean;
+  isReady: boolean;
+  error: boolean;
+  refreshSession: () => Promise<void>;
 }
 
 const defaultContext: AuthContextType = {
   userId: null,
-  login: () => {},
   logout: async () => {},
   isAuthenticated: false,
+  isReady: false,
+  error: false,
+  refreshSession: async () => {},
 };
 
 export const AuthContext = createContext<AuthContextType>(defaultContext);

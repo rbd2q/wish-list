@@ -41,7 +41,7 @@ export const ProfilePhotoField = <TValues extends FieldValues>({
   const avatarUrl = photo === null ? undefined : user?.avatarUrl;
 
   useEffect(() => {
-    if (!previewUrl) return;
+    if (!previewUrl) return;  
 
     return () => URL.revokeObjectURL(previewUrl);
   }, [previewUrl]);

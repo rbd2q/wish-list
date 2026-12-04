@@ -4,7 +4,7 @@ import { LoaderCircle } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 import { useCurrentUser } from '@/entities/session';
-import { useGetMyWishItem } from '@/entities/wish';
+import { useGetWishItem } from '@/entities/wish';
 import { navigationConfig } from '@/shared/config/navigation';
 import { RequestError } from '@/shared/ui/request-error';
 
@@ -21,8 +21,10 @@ export const WishFormPage = ({ id }: WishFormPageProps) => {
   const collectionId = searchParams.get('collectionId') ?? undefined;
   const from = searchParams.get('from');
 
-  const { data: wish, isLoading, isError, refetch } = useGetMyWishItem(id ?? '');
+  const { data: wish, isLoading, isError, refetch } = useGetWishItem(id ?? '');
   const { data: user, isLoading: isUserLoading, isError: isUserError, refetch: refetchUser } = useCurrentUser();
+
+  const editableWish = wish && 'userId' in wish && wish.userId === user?.id ? wish : undefined;
 
   const handleReturn = () => {
     if (!id) return push(collectionId ? navigationConfig.collection(collectionId) : navigationConfig.wishlist);
@@ -53,13 +55,12 @@ export const WishFormPage = ({ id }: WishFormPageProps) => {
     );
   }
 
-  // TODO: Replace with middleware
-  if (id && (!wish || wish.userId !== user.id)) return <p>This wish is unavailable for editing.</p>;
+  if (id && !editableWish) return <p>This wish is unavailable for editing.</p>;
 
   return (
     <AddItemForm
       key={id ?? 'new'}
-      wish={id ? wish : undefined}
+      wish={editableWish}
       preferredCurrency={user.preferredCurrency}
       collectionId={collectionId}
       onBack={handleReturn}

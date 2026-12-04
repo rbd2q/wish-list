@@ -1,16 +1,19 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { useContext } from 'react';
 
 import { useApi } from '@/shared/api';
 
-import { UserResource } from '../model';
+import { AuthContext, type UserResource } from '../model';
 import { SESSION_QUERY_KEYS } from './query-keys';
 import type { CurrentUserStats } from './types';
 
 export const useCurrentUser = (): UseQueryResult<UserResource> => {
   const api = useApi();
+  const { isAuthenticated } = useContext(AuthContext);
 
   return useQuery({
     queryKey: SESSION_QUERY_KEYS.currentUser,
+    enabled: isAuthenticated,
     meta: { errorMessage: 'Could not load your profile.' },
     queryFn: async ({ signal }) => {
       const { data } = await api.get<UserResource>(`/api/users/current`, { signal });

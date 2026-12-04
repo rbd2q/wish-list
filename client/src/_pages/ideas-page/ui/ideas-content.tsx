@@ -1,8 +1,7 @@
 import { Fragment, useMemo } from 'react';
 
 import { useCurrentUser } from '@/entities/session';
-import { useGetAllItems } from '@/entities/wish';
-import { CurrencyEnum } from '@/shared/lib/currency';
+import { useGetIdeas } from '@/entities/wish';
 import { RequestError } from '@/shared/ui/request-error';
 
 import { IdeasEmptyState } from './ideas-empty-state';
@@ -16,17 +15,18 @@ interface IdeasContentProps {
 }
 
 export const IdeasContent = ({ search, onClearSearch }: IdeasContentProps) => {
-  const { data, isLoading, isError, refetch } = useGetAllItems();
+  const { data, isLoading, isError, refetch } = useGetIdeas();
   const { data: user } = useCurrentUser();
+
+  const preferredCurrency = user?.preferredCurrency;
   const normalizedSearch = search.trim().toLocaleLowerCase();
   const items = useMemo(
     () => data?.filter((item) => item.title.toLocaleLowerCase().includes(normalizedSearch)) ?? [],
     [data, normalizedSearch],
   );
-  const preferredCurrency = user?.preferredCurrency ?? CurrencyEnum.USD;
 
   const handleRetry = () => {
-    void refetch();
+    refetch();
   };
 
   if (isLoading) {

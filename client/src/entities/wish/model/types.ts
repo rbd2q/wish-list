@@ -2,20 +2,23 @@ import { CurrencyEnum, PriceType } from '@/shared/lib/currency';
 
 import type { WishPriority } from './wish-priority';
 
-export interface WishListItemType {
+export interface WishCatalogItem {
   id: string;
-  collectionIds?: string[];
-  sourceWishId?: string;
   title: string;
-  priority: WishPriority;
-  isHidden: boolean;
+  description?: string;
+  url?: string;
   prices: PriceType;
   primaryCurrency: CurrencyEnum;
+  imageUrls: string[];
+}
+
+export interface WishListItemType extends WishCatalogItem {
+  collectionIds?: string[];
+  sourceWishId?: string;
+  priority: WishPriority;
+  isHidden: boolean;
   userId: string;
   isCompleted: boolean;
   date: Date;
-  description?: string;
-  url?: string;
-  imageUrls: string[];
   tags?: string[];
 }

@@ -8,7 +8,7 @@ import { getApiErrorMessage } from '@/shared/api';
 import { showErrorToast } from '@/shared/lib/notifications';
 import { FCWithChildren } from '@/shared/lib/react';
 
-const QueryCacheProvider: FCWithChildren = ({ children }) => {
+export const QueryCacheProvider: FCWithChildren = ({ children }) => {
   const [queryClient] = useState(
     () =>
       new QueryClient({

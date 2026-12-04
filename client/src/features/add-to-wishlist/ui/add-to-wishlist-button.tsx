@@ -5,11 +5,11 @@ import { Button } from '@/shared/ui/button';
 
 import { useAddToMyWishlist } from '../api';
 
-interface Props {
-  wish: WishListItemType;
+interface AddToWishlistButtonProps {
+  wish: Pick<WishListItemType, 'id' | 'sourceWishId'>;
 }
 
-export const AddToWishlistButton = ({ wish }: Props) => {
+export const AddToWishlistButton = ({ wish }: AddToWishlistButtonProps) => {
   const { data: wishlist, isPending: isLoadingWishlist, isError: isWishlistError } = useGetMyWishlist();
   const { mutate: addWish, isPending: isAdding } = useAddToMyWishlist();
 
