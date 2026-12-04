@@ -3,6 +3,7 @@
 import { useIsMutating } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { navigationConfig } from '@/shared/config/navigation';
 import { Brand } from '@/shared/ui/brand';
 
 import { AUTH_MUTATION_KEYS } from '../../api';
@@ -20,7 +21,7 @@ export const AuthorizationForm = () => {
 
       <section className="mx-auto w-full max-w-lg rounded-3xl border border-border bg-surface p-6 shadow-sm sm:p-8">
         <div className="mb-8 md:hidden">
-          <Brand />
+          <Brand href={navigationConfig.home} />
         </div>
         {hasAccount ? <SignInForm /> : <SignUpForm />}
         <p className="mt-6 flex flex-wrap items-center justify-center gap-x-1 gap-y-2 text-center text-sm text-muted-foreground">

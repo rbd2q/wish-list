@@ -1,10 +1,11 @@
 import Image from 'next/image';
 
+import { navigationConfig } from '@/shared/config/navigation';
 import { Brand } from '@/shared/ui/brand';
 
 export const AuthIntro = () => (
   <section className="hidden rounded-3xl border border-border bg-surface p-10 shadow-sm md:block">
-    <Brand />
+    <Brand href={navigationConfig.home} />
     <h2 className="mt-8 text-3xl leading-tight font-semibold tracking-tight">
       Everything you love,
       <br />
