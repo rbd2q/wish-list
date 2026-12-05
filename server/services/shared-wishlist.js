@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 
+import { ApiErrorCode } from '../errors/api-error-code.js';
 import { HttpError } from '../errors/http-error.js';
 import Collection from '../models/Collection.js';
 import User from '../models/User.js';
@@ -18,7 +19,9 @@ const ReservationState = Object.freeze({
 });
 
 const requireSharedCollection = async (token, session) => {
-  if (!isSharedWishlistToken(token)) throw new HttpError(404, LINK_UNAVAILABLE_MESSAGE);
+  if (!isSharedWishlistToken(token)) {
+    throw new HttpError(404, LINK_UNAVAILABLE_MESSAGE, { code: ApiErrorCode.LIST_UNAVAILABLE });
+  }
 
   const filter = { shareToken: token };
   const collectionQuery = session
@@ -26,7 +29,7 @@ const requireSharedCollection = async (token, session) => {
     : Collection.findOne(filter);
   const collection = await collectionQuery.select('name userId').lean();
 
-  if (!collection) throw new HttpError(404, LINK_UNAVAILABLE_MESSAGE);
+  if (!collection) throw new HttpError(404, LINK_UNAVAILABLE_MESSAGE, { code: ApiErrorCode.LIST_UNAVAILABLE });
 
   return collection;
 };
@@ -47,7 +50,9 @@ const getReservationState = (reservation, guestHash) => {
 };
 
 const rejectOwner = (collection, userId) => {
-  if (collection.userId.toString() === userId) throw new HttpError(403, 'The list owner cannot reserve gifts.');
+  if (collection.userId.toString() === userId) {
+    throw new HttpError(403, 'The list owner cannot reserve gifts.', { code: ApiErrorCode.OWNER_CANNOT_RESERVE });
+  }
 };
 
 export const verifyGuestAccess = async (token, userId) => {
@@ -66,7 +71,7 @@ export const getSharedWishlist = async ({ token, userId, guestHash }) => {
       .lean(),
   ]);
 
-  if (!author) throw new HttpError(404, LINK_UNAVAILABLE_MESSAGE);
+  if (!author) throw new HttpError(404, LINK_UNAVAILABLE_MESSAGE, { code: ApiErrorCode.LIST_UNAVAILABLE });
 
   const payload = {
     list: { name: collection.name },
@@ -98,8 +103,14 @@ const withEligibleWish = async ({ token, wishId, userId, guestHash }, updateRese
     const filter = { ...getEligibleWishFilter(collection), _id: validateId(wishId) };
     const wish = await Wish.updateOne(filter, { $inc: { __v: 1 } }, { session });
 
-    if (!wish.matchedCount) throw new HttpError(404, 'This wish is no longer available.');
-    if (!guestHash) throw new HttpError(428, 'Set up this browser to reserve gifts.');
+    if (!wish.matchedCount) {
+      throw new HttpError(404, 'This wish is no longer available.', { code: ApiErrorCode.WISH_UNAVAILABLE });
+    }
+    if (!guestHash) {
+      throw new HttpError(428, 'Set up this browser to reserve gifts.', {
+        code: ApiErrorCode.RESERVATION_SETUP_REQUIRED,
+      });
+    }
 
     return updateReservation(session);
   });
@@ -112,7 +123,9 @@ export const reserveSharedWish = async (access) => {
     const reservation = await WishReservation.findById(wishId).session(session).lean();
     const state = getReservationState(reservation, guestHash);
 
-    if (state === ReservationState.RESERVED) throw new HttpError(409, 'Someone else already reserved this gift.');
+    if (state === ReservationState.RESERVED) {
+      throw new HttpError(409, 'Someone else already reserved this gift.', { code: ApiErrorCode.ALREADY_RESERVED });
+    }
 
     if (state === ReservationState.AVAILABLE) {
       await WishReservation.create([{ _id: wishId, guestHash }], { session });
@@ -129,7 +142,9 @@ export const releaseSharedWish = async (access) => {
     const result = await WishReservation.deleteOne({ _id: wishId, guestHash }, { session });
 
     if (!result.deletedCount && (await WishReservation.exists({ _id: wishId }).session(session))) {
-      throw new HttpError(409, 'This gift was reserved in another browser.');
+      throw new HttpError(409, 'This gift was reserved in another browser.', {
+        code: ApiErrorCode.RESERVED_IN_ANOTHER_BROWSER,
+      });
     }
 
     return ReservationState.AVAILABLE;

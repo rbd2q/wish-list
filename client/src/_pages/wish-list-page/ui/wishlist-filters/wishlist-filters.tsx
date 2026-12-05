@@ -1,4 +1,5 @@
 import { Search } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { ChangeEvent } from 'react';
 
 import { WishPriority } from '@/entities/wish';
@@ -8,18 +9,6 @@ import { Select, type SelectOption } from '@/shared/ui/select';
 
 import { WishlistPriorityFilter, WishlistSort } from '../../enums';
 import { WishlistCollectionFilter } from './wishlist-collection-filter';
-
-const dateSortOptions: SelectOption[] = [
-  { value: WishlistSort.NEWEST, name: 'Most recent' },
-  { value: WishlistSort.OLDEST, name: 'Oldest first' },
-];
-
-const priorityOptions: SelectOption[] = [
-  { value: WishlistPriorityFilter.ALL, name: 'All priorities' },
-  { value: WishPriority.HIGH, name: 'High' },
-  { value: WishPriority.MEDIUM, name: 'Medium' },
-  { value: WishPriority.LOW, name: 'Low' },
-];
 
 interface WishlistFiltersProps {
   search: string;
@@ -44,10 +33,21 @@ export const WishlistFilters = ({
   collectionIds,
   onCollectionsChange,
 }: WishlistFiltersProps) => {
+  const t = useTranslations('WISHLIST');
+
+  const tWish = useTranslations('WISH');
+
+  const priorityOptions: SelectOption[] = [
+    { value: WishlistPriorityFilter.ALL, name: t('ALL_PRIORITIES') },
+    { value: WishPriority.HIGH, name: tWish('PRIORITY_HIGH') },
+    { value: WishPriority.MEDIUM, name: tWish('PRIORITY_MEDIUM') },
+    { value: WishPriority.LOW, name: tWish('PRIORITY_LOW') },
+  ];
   const sortOptions: SelectOption[] = [
-    ...dateSortOptions,
-    { value: WishlistSort.PRICE_ASC, name: `Price: low to high (${currency})` },
-    { value: WishlistSort.PRICE_DESC, name: `Price: high to low (${currency})` },
+    { value: WishlistSort.NEWEST, name: t('SORT_RECENT') },
+    { value: WishlistSort.OLDEST, name: t('SORT_OLDEST') },
+    { value: WishlistSort.PRICE_ASC, name: t('SORT_PRICE_ASC', { currency }) },
+    { value: WishlistSort.PRICE_DESC, name: t('SORT_PRICE_DESC', { currency }) },
   ];
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -70,8 +70,8 @@ export const WishlistFilters = ({
         <div className="min-w-0 sm:col-span-2 lg:col-span-1">
           <Input
             type="search"
-            aria-label="Search wishes by title"
-            placeholder="Search your wishlist…"
+            aria-label={t('SEARCH_ARIA_LABEL')}
+            placeholder={t('SEARCH_PLACEHOLDER')}
             value={search}
             onChange={handleSearchChange}
             startContent={<Search size={18} aria-hidden="true" />}
@@ -79,7 +79,7 @@ export const WishlistFilters = ({
         </div>
         <div className="min-w-0">
           <span id="wishlist-sort-label" className="sr-only">
-            Sort wishes
+            {t('SORT_ARIA_LABEL')}
           </span>
           <Select
             aria-labelledby="wishlist-sort-label"
@@ -90,7 +90,7 @@ export const WishlistFilters = ({
         </div>
         <div className="min-w-0">
           <span id="wishlist-priority-label" className="sr-only">
-            Filter wishes by priority
+            {t('PRIORITY_ARIA_LABEL')}
           </span>
           <Select
             aria-labelledby="wishlist-priority-label"

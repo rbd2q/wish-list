@@ -1,9 +1,9 @@
 import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { type ReactNode, useContext } from 'react';
 
 import { AuthContext } from '@/entities/session';
+import { Link, useRouter } from '@/i18n/navigation';
 import { navigationConfig } from '@/shared/config/navigation';
 
 const backLinkClassName =
@@ -14,6 +14,8 @@ interface WishPageLayoutProps {
 }
 
 export const WishPageLayout = ({ children }: WishPageLayoutProps) => {
+  const t = useTranslations('WISH_DETAILS');
+
   const { back } = useRouter();
   const { isAuthenticated } = useContext(AuthContext);
 
@@ -22,12 +24,12 @@ export const WishPageLayout = ({ children }: WishPageLayoutProps) => {
       {isAuthenticated ? (
         <button type="button" onClick={back} className={backLinkClassName}>
           <ArrowLeft size={18} aria-hidden="true" />
-          Back
+          {t('BUTTON_BACK')}
         </button>
       ) : (
         <Link href={navigationConfig.home} className={backLinkClassName}>
           <ArrowLeft size={18} aria-hidden="true" />
-          Back to Ideas
+          {t('LINK_BACK_TO_IDEAS')}
         </Link>
       )}
       {children}

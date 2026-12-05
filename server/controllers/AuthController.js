@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { validationResult } from 'express-validator';
 
+import { ApiErrorCode } from '../errors/api-error-code.js';
 import { HttpError } from '../errors/http-error.js';
 import User from '../models/User.js';
 import { deleteProfileAvatar, uploadProfileAvatar } from '../services/profile-avatar.js';
@@ -11,18 +12,18 @@ const EMAIL_ALREADY_TAKEN_MESSAGE = 'This e-mail has been already taken';
 export const login = async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    throw new HttpError(400, 'Something went wrong while login', errors.array());
+    throw new HttpError(400, 'Something went wrong while login', { errors: errors.array() });
   }
 
   const { email, password } = req.body;
   const user = await User.findOne({ email });
   if (!user) {
-    throw new HttpError(400, 'User does not exist');
+    throw new HttpError(400, 'User does not exist', { code: ApiErrorCode.INCORRECT_CREDENTIALS });
   }
 
   const isMatchPassword = await bcrypt.compare(password, user.password);
   if (!isMatchPassword) {
-    throw new HttpError(400, 'Incorrect e-mail or password');
+    throw new HttpError(400, 'Incorrect e-mail or password', { code: ApiErrorCode.INCORRECT_CREDENTIALS });
   }
 
   await createSession(req, res, user.id);
@@ -33,13 +34,13 @@ export const register = async (req, res) => {
   const errors = validationResult(req);
 
   if (!errors.isEmpty()) {
-    throw new HttpError(400, 'Something went wrong while creating user', errors.array());
+    throw new HttpError(400, 'Something went wrong while creating user', { errors: errors.array() });
   }
   const { name, email, password, preferredCurrency, birthDate, phone } = req.body;
   const candidate = await User.findOne({ email });
 
   if (candidate) {
-    throw new HttpError(400, EMAIL_ALREADY_TAKEN_MESSAGE);
+    throw new HttpError(400, EMAIL_ALREADY_TAKEN_MESSAGE, { code: ApiErrorCode.EMAIL_ALREADY_TAKEN });
   }
 
   const hashedPassword = await bcrypt.hash(password, 12);
@@ -62,7 +63,7 @@ export const register = async (req, res) => {
     }
 
     if (error.code === 11000 && error.keyPattern?.email) {
-      throw new HttpError(400, EMAIL_ALREADY_TAKEN_MESSAGE);
+      throw new HttpError(400, EMAIL_ALREADY_TAKEN_MESSAGE, { code: ApiErrorCode.EMAIL_ALREADY_TAKEN });
     }
 
     throw error;

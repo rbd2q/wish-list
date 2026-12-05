@@ -1,12 +1,12 @@
 import clsx from 'clsx';
 import { Check } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { Control, useController } from 'react-hook-form';
-import { InferType } from 'yup';
 
 import { WishPriority } from '@/entities/wish';
 import { FormError } from '@/shared/ui/form-error';
 
-import { PRIORITY_OPTIONS, wishSchema } from '../../model';
+import { PRIORITY_OPTIONS, type WishFormValues } from '../../model';
 
 const checkedStyles: Record<WishPriority, string> = {
   [WishPriority.LOW]: 'border-slate-400 bg-slate-50 text-slate-700',
@@ -15,10 +15,13 @@ const checkedStyles: Record<WishPriority, string> = {
 };
 
 interface PriorityFieldProps {
-  control: Control<InferType<typeof wishSchema>>;
+  control: Control<WishFormValues>;
 }
 
 export const PriorityField = ({ control }: PriorityFieldProps) => {
+  const t = useTranslations('WISH_FORM');
+  const tWish = useTranslations('WISH');
+
   const {
     field,
     fieldState: { error },
@@ -26,7 +29,7 @@ export const PriorityField = ({ control }: PriorityFieldProps) => {
 
   return (
     <fieldset className="my-5">
-      <legend className="mb-2 font-medium">Priority</legend>
+      <legend className="mb-2 font-medium">{t('PRIORITY_LABEL')}</legend>
       <div className="grid grid-cols-3 gap-2">
         {PRIORITY_OPTIONS.map(({ value, label }) => {
           const isSelected = field.value === value;
@@ -44,11 +47,11 @@ export const PriorityField = ({ control }: PriorityFieldProps) => {
               />
               <span
                 className={clsx(
-                  'flex h-11 items-center justify-center gap-1 rounded-full border text-sm peer-focus-visible:ring-2 peer-focus-visible:ring-primary',
+                  'flex min-h-11 flex-wrap items-center justify-center gap-1 rounded-full border px-1 text-center text-sm wrap-anywhere peer-focus-visible:ring-2 peer-focus-visible:ring-primary',
                   isSelected ? checkedStyles[value] : 'border-border text-muted-foreground',
                 )}>
                 {isSelected ? <Check size={14} aria-hidden="true" /> : null}
-                {label}
+                {tWish(label)}
               </span>
             </label>
           );

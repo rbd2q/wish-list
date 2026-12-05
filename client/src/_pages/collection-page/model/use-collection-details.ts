@@ -1,9 +1,12 @@
+import { useLocale } from 'next-intl';
+
 import { useCollection } from '@/entities/collection';
 import { useCurrentUser } from '@/entities/session';
 import { useGetMyWishlist, WishPriority } from '@/entities/wish';
 import { CurrencyEnum, formatPrice } from '@/shared/lib/currency';
 
 export const useCollectionDetails = (id: string) => {
+  const locale = useLocale();
   const { data: collection, isLoading, isError, refetch } = useCollection(id);
   const {
     data: wishes = [],
@@ -20,7 +23,7 @@ export const useCollectionDetails = (id: string) => {
 
     return price != null && Number.isFinite(price) ? sum + price : sum;
   }, 0);
-  const total = formatPrice(totalPrice, currency);
+  const total = formatPrice(totalPrice, currency, locale);
   const highPriorityCount = items.filter((wish) => wish.priority === WishPriority.HIGH).length;
   const areWishesAvailable = !isWishesLoading && !isWishesError;
 

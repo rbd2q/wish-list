@@ -1,15 +1,35 @@
-import { Fragment, InputHTMLAttributes } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
+import { Fragment, type InputHTMLAttributes, useMemo } from 'react';
 import { Controller, ControllerProps, FieldValues } from 'react-hook-form';
-import ReactPhoneInput, { type Country } from 'react-phone-number-input';
+import ReactPhoneInput, { type Country, getCountries } from 'react-phone-number-input';
 
 import { FormError } from '../form-error';
 import styles from './form-phone-input.module.scss';
 
-type Props<T extends FieldValues> = InputHTMLAttributes<HTMLInputElement> &
+const countries = getCountries();
+
+type FormPhoneInputProps<T extends FieldValues> = InputHTMLAttributes<HTMLInputElement> &
   Omit<ControllerProps<T>, 'render'> & { defaultCountry?: Country };
 
-export function FormPhoneInput<TFieldValues extends FieldValues>(props: Props<TFieldValues>): React.JSX.Element {
-  const { name, defaultValue, rules, shouldUnregister, control, disabled, ...rest } = props;
+export const FormPhoneInput = <TFieldValues extends FieldValues>({
+  name,
+  defaultValue,
+  rules,
+  shouldUnregister,
+  control,
+  disabled,
+  ...rest
+}: FormPhoneInputProps<TFieldValues>): React.JSX.Element => {
+  const t = useTranslations('COMMON');
+  const { displayName } = useFormatter();
+  const labels = useMemo(
+    () => ({
+      ...Object.fromEntries(countries.map((country) => [country, displayName(country, { type: 'region' })])),
+      country: t('PHONE_COUNTRY_ARIA_LABEL'),
+      ZZ: t('PHONE_INTERNATIONAL_OPTION'),
+    }),
+    [displayName, t],
+  );
 
   const errorId = `${rest.id ?? name}-error`;
 
@@ -26,6 +46,7 @@ export function FormPhoneInput<TFieldValues extends FieldValues>(props: Props<TF
             placeholder="+"
             disabled={disabled}
             international
+            labels={labels}
             {...rest}
             {...field}
             aria-invalid={!!fieldState.error}
@@ -38,4 +59,4 @@ export function FormPhoneInput<TFieldValues extends FieldValues>(props: Props<TF
       )}
     />
   );
-}
+};

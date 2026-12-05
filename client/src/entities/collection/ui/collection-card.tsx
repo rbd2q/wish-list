@@ -1,7 +1,9 @@
 import clsx from 'clsx';
 import { times } from 'lodash';
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+
+import { Link } from '@/i18n/navigation';
 
 import { COLLECTION_CONFIG } from '../config';
 import type { Collection } from '../model';
@@ -15,6 +17,7 @@ interface CollectionCardProps {
 }
 
 export const CollectionCard = ({ collection, children, href }: CollectionCardProps) => {
+  const t = useTranslations('COLLECTION_ENTITY');
   const { name, description, icon, color, wishCount, previewImages } = collection;
   const Icon = COLLECTION_ICON_COMPONENTS[icon];
   const colorClassName = COLLECTION_COLOR_CLASSES[color];
@@ -52,9 +55,7 @@ export const CollectionCard = ({ collection, children, href }: CollectionCardPro
             </p>
           )}
         </div>
-        <p className="mt-auto text-sm text-muted-foreground">
-          {wishCount} {wishCount === 1 ? 'item' : 'items'}
-        </p>
+        <p className="mt-auto text-sm text-muted-foreground">{t('ITEM_COUNT', { count: wishCount })}</p>
         {children}
       </div>
     </div>

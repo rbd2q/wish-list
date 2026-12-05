@@ -1,12 +1,15 @@
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { getApiErrorMessage } from '@/shared/api';
+import { useApiErrorMessage } from '@/shared/api';
 import { showErrorToast } from '@/shared/lib/notifications';
 
 import { endSession, getSession } from '../api/session';
 import { installSessionRefresh } from '../api/session-refresh';
 
 export const useAuth = () => {
+  const t = useTranslations('COMMON');
+  const getApiErrorMessage = useApiErrorMessage();
   const [session, setSession] = useState<{ userId: string | null; isReady: boolean; error: boolean }>({
     userId: null,
     isReady: false,
@@ -47,9 +50,9 @@ export const useAuth = () => {
       await endSession();
       clearSession();
     } catch (error) {
-      showErrorToast(getApiErrorMessage(error, 'Unable to sign out. Please try again.'));
+      showErrorToast(getApiErrorMessage(error, t('ERROR_SIGN_OUT_FAILED')));
     }
-  }, [clearSession]);
+  }, [clearSession, getApiErrorMessage, t]);
 
   useEffect(() => {
     const initializeSession = async () => {

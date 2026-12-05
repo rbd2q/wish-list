@@ -1,12 +1,15 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import { type Collection, COLLECTION_QUERY_KEYS } from '@/entities/collection';
 import { SESSION_QUERY_KEYS } from '@/entities/session';
 import { WISHLIST_QUERY_KEYS } from '@/entities/wish';
-import { getApiErrorMessage, useApi } from '@/shared/api';
+import { useApi, useApiErrorMessage } from '@/shared/api';
 import { showErrorToast, showSuccessToast } from '@/shared/lib/notifications';
 
 export const useDeleteCollection = (id: string) => {
+  const t = useTranslations('DELETE_COLLECTION');
+  const getApiErrorMessage = useApiErrorMessage();
   const api = useApi();
   const queryClient = useQueryClient();
 
@@ -26,10 +29,10 @@ export const useDeleteCollection = (id: string) => {
         queryClient.invalidateQueries({ queryKey: WISHLIST_QUERY_KEYS.currentUser }),
         queryClient.invalidateQueries({ queryKey: WISHLIST_QUERY_KEYS.details }),
       ]);
-      showSuccessToast('Collection deleted. Your wishes were kept.');
+      showSuccessToast(t('SUCCESS_MESSAGE'));
     },
     onError: (error) => {
-      showErrorToast(getApiErrorMessage(error, 'Could not delete the collection. Try again.'));
+      showErrorToast(getApiErrorMessage(error, t('ERROR_MESSAGE')));
     },
   });
 };

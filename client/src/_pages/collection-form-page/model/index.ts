@@ -1,1 +1,1 @@
-export { collectionSchema } from './schema';
+export { createCollectionSchema } from './schema';

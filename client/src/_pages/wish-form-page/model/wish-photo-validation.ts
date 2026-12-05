@@ -1,24 +1,28 @@
-import { optionalUrl } from './schema';
+import { WISH_FORM_CONFIG } from '../config';
+import { isValidWishUrl } from './schema';
 import type { WishPhoto } from './types';
 
 const isInvalidPhotoFile = (file: File) => {
-  return !['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(file.type) || file.size > 10 * 1024 * 1024;
+  return (
+    !['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(file.type) ||
+    file.size > WISH_FORM_CONFIG.photoMaxSizeBytes
+  );
 };
 
 export const getPhotoUrlError = (src: string, photos: WishPhoto[]) => {
-  if (!src || !optionalUrl.isValidSync(src)) return 'Enter a valid HTTP or HTTPS image URL.';
+  if (!isValidWishUrl(src)) return 'PHOTO_URL_INVALID';
 
-  if (photos.some((photo) => photo.src === src)) return 'This photo is already added.';
+  if (photos.some((photo) => photo.src === src)) return 'PHOTO_DUPLICATE';
 
-  if (photos.length >= 5) return 'You can add up to 5 photos.';
+  if (photos.length >= WISH_FORM_CONFIG.photosMaxCount) return 'PHOTOS_LIMIT';
 
-  return '';
+  return undefined;
 };
 
 export const getPhotoFilesError = (files: File[], photoCount: number) => {
-  if (photoCount + files.length > 5) return 'You can add up to 5 photos. Choose fewer files.';
+  if (photoCount + files.length > WISH_FORM_CONFIG.photosMaxCount) return 'PHOTO_FILES_LIMIT';
 
-  if (files.some(isInvalidPhotoFile)) return 'Choose JPEG, PNG, WebP or AVIF images up to 10 MiB each.';
+  if (files.some(isInvalidPhotoFile)) return 'PHOTO_FILE_INVALID';
 
-  return '';
+  return undefined;
 };

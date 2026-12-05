@@ -1,2 +1,2 @@
-export { getApiErrorMessage } from './get-api-error-message';
 export { api, useApi } from './use-api';
+export { useApiErrorMessage } from './use-api-error-message';

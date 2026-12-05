@@ -1,9 +1,11 @@
 import type { UseMutationResult } from '@tanstack/react-query';
 import { useMutation } from '@tanstack/react-query';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 import { signInSession } from '@/entities/session';
-import { getApiErrorMessage, useApi } from '@/shared/api';
+import { useRouter } from '@/i18n/navigation';
+import { useApi, useApiErrorMessage } from '@/shared/api';
 import { navigationConfig } from '@/shared/config/navigation';
 import { showErrorToast, showSuccessToast } from '@/shared/lib/notifications';
 
@@ -25,18 +27,22 @@ const useCompleteSignIn = () => {
 };
 
 export const useSignIn = (): UseMutationResult<void, unknown, SignInResource> => {
+  const t = useTranslations('AUTH.SIGN_IN');
+  const getApiErrorMessage = useApiErrorMessage();
   const completeSignIn = useCompleteSignIn();
 
   return useMutation({
     mutationKey: AUTH_MUTATION_KEYS.signIn,
     mutationFn: completeSignIn,
     onError: (error) => {
-      showErrorToast(getApiErrorMessage(error, 'Unable to sign in. Please try again.'));
+      showErrorToast(getApiErrorMessage(error, t('ERROR_SIGN_IN_FAILED')));
     },
   });
 };
 
 export const useSignUp = (): UseMutationResult<void, unknown, SignUpResource> => {
+  const t = useTranslations('AUTH.SIGN_UP');
+  const getApiErrorMessage = useApiErrorMessage();
   const completeSignIn = useCompleteSignIn();
   const api = useApi();
 
@@ -52,15 +58,15 @@ export const useSignUp = (): UseMutationResult<void, unknown, SignUpResource> =>
         await api.post(url, registration);
       }
 
-      showSuccessToast('User created');
+      showSuccessToast(t('SUCCESS_ACCOUNT_CREATED'));
       try {
         await completeSignIn({ email: formData.email, password: formData.password });
       } catch {
-        showErrorToast('Your account was created, but automatic sign-in failed. Please sign in.');
+        showErrorToast(t('ERROR_AUTOMATIC_SIGN_IN_FAILED'));
       }
     },
     onError: (error) => {
-      showErrorToast(getApiErrorMessage(error, 'Unable to create your account. Please try again.'));
+      showErrorToast(getApiErrorMessage(error, t('ERROR_SIGN_UP_FAILED')));
     },
   });
 };

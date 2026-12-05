@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 
+import { ApiErrorCode } from '../errors/api-error-code.js';
 import { HttpError } from '../errors/http-error.js';
 import Wish from '../models/Wish.js';
 import { getPrices } from '../utils/get-prices.js';
@@ -11,7 +12,7 @@ import { claimWishImage } from './wish-images.js';
 export const updateWish = async ({ userId, wishId, data }) => {
   const filter = { _id: validateId(wishId), userId };
   const existingWish = await Wish.findOne(filter);
-  if (!existingWish) throw new HttpError(404, 'Wish not found');
+  if (!existingWish) throw new HttpError(404, 'Wish not found', { code: ApiErrorCode.WISH_NOT_FOUND });
 
   const { price, ...updates } = data;
   const existingImageUrls = existingWish.imageUrls ?? [];
@@ -38,7 +39,7 @@ export const updateWish = async ({ userId, wishId, data }) => {
     for (const imageUrl of newImageUrls) await claimWishImage(userId, imageUrl, session);
     const changes = price === null ? { $set: updates, $unset: { prices: 1 } } : { $set: updates };
     const wish = await Wish.findOneAndUpdate(filter, changes, { new: true, runValidators: true, session });
-    if (!wish) throw new HttpError(404, 'Wish not found');
+    if (!wish) throw new HttpError(404, 'Wish not found', { code: ApiErrorCode.WISH_NOT_FOUND });
 
     return wish;
   };

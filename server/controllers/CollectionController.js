@@ -1,3 +1,4 @@
+import { ApiErrorCode } from '../errors/api-error-code.js';
 import { HttpError } from '../errors/http-error.js';
 import Collection from '../models/Collection.js';
 import { serializeCollection } from '../serializers/collection.js';
@@ -17,7 +18,7 @@ export async function getAll(req, res) {
 
 export async function getOne(req, res) {
   const [collection] = await getCollections(req.userId, req.params.id);
-  if (!collection) throw new HttpError(404, 'List not found');
+  if (!collection) throw new HttpError(404, 'List not found', { code: ApiErrorCode.COLLECTION_NOT_FOUND });
   return res.json(serializeCollection(collection));
 }
 
@@ -35,9 +36,9 @@ export async function update(req, res) {
     { $set: data },
     { new: true, runValidators: true },
   );
-  if (!collection) throw new HttpError(404, 'List not found');
+  if (!collection) throw new HttpError(404, 'List not found', { code: ApiErrorCode.COLLECTION_NOT_FOUND });
   const [summary] = await getCollections(req.userId, id);
-  if (!summary) throw new HttpError(404, 'List not found');
+  if (!summary) throw new HttpError(404, 'List not found', { code: ApiErrorCode.COLLECTION_NOT_FOUND });
   return res.json(serializeCollection(summary));
 }
 

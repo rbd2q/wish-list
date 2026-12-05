@@ -1,5 +1,6 @@
 import { ExternalLink, Gift } from 'lucide-react';
 import Image from 'next/image';
+import { useLocale, useTranslations } from 'next-intl';
 import type { SyntheticEvent } from 'react';
 
 import { formatPrice } from '@/shared/lib/currency';
@@ -16,19 +17,21 @@ interface SharedWishCardProps {
 }
 
 export const SharedWishCard = ({ card, token, isCheckingVisitor }: SharedWishCardProps) => {
+  const t = useTranslations('SHARED_WISHLIST');
+  const locale = useLocale();
   const { id, title, imageUrl, price, storeUrl, reservation } = card;
   const { mutate: changeReservation, isPending, errorMessage } = useChangeReservation(token, id);
 
-  const priceLabel = price && formatPrice(price.amount, price.currency);
+  const priceLabel = price && formatPrice(price.amount, price.currency, locale);
   const storeLink = getStoreUrl(storeUrl);
 
   const visibleReservation = isCheckingVisitor ? undefined : reservation;
   const isReservedByYou = visibleReservation === ReservationState.RESERVED_BY_YOU;
   const reservationActionLabel = isCheckingVisitor
-    ? 'Checking…'
+    ? t('BUTTON_CHECKING')
     : isReservedByYou
-      ? 'Cancel reservation'
-      : 'I’ll gift this';
+      ? t('BUTTON_CANCEL_RESERVATION')
+      : t('BUTTON_RESERVE');
 
   const handleChangeReservation = () => {
     changeReservation(isReservedByYou ? ReservationAction.CANCEL : ReservationAction.RESERVE);
@@ -66,7 +69,7 @@ export const SharedWishCard = ({ card, token, isCheckingVisitor }: SharedWishCar
               <div className="flex min-h-10 w-40 max-w-full items-center">
                 {visibleReservation === ReservationState.RESERVED ? (
                   <span role="status" className="text-sm font-medium text-muted-foreground">
-                    Already reserved
+                    {t('RESERVED')}
                   </span>
                 ) : (
                   <Button
@@ -88,7 +91,7 @@ export const SharedWishCard = ({ card, token, isCheckingVisitor }: SharedWishCar
                 rel="noopener noreferrer"
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-lg text-sm font-medium text-primary underline-offset-4 hover:underline">
                 <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
-                Open in store
+                {t('LINK_OPEN_STORE')}
               </a>
             )}
           </div>
@@ -100,7 +103,7 @@ export const SharedWishCard = ({ card, token, isCheckingVisitor }: SharedWishCar
                 ? 'min-h-5 text-sm font-medium text-muted-foreground'
                 : 'sr-only'
             }>
-            {isReservedByYou && 'You’re gifting this'}
+            {isReservedByYou && t('RESERVED_BY_YOU')}
           </p>
         )}
         {visibleReservation !== undefined && errorMessage && (

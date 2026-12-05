@@ -2,6 +2,7 @@ import { validationResult } from 'express-validator';
 import mongoose, { isObjectIdOrHexString } from 'mongoose';
 
 import { RECENT_WISHES_LIMIT } from '../constants/wishes.js';
+import { ApiErrorCode } from '../errors/api-error-code.js';
 import { HttpError } from '../errors/http-error.js';
 import Wish from '../models/Wish.js';
 import WishReservation from '../models/WishReservation.js';
@@ -54,11 +55,11 @@ export const getRecentMyWishes = async (req, res) => {
 
 export const getWishListItem = async (req, res) => {
   const wish = await Wish.findById(validateId(req.params.id));
-  if (!wish) throw new HttpError(404, 'This item does not exist');
+  if (!wish) throw new HttpError(404, 'This item does not exist', { code: ApiErrorCode.WISH_NOT_FOUND });
 
   const isOwner = req.userId && wish.userId?.toString() === req.userId;
   if (wish.isHidden !== false && !isOwner) {
-    throw new HttpError(404, 'This item does not exist');
+    throw new HttpError(404, 'This item does not exist', { code: ApiErrorCode.WISH_NOT_FOUND });
   }
 
   return res.json(req.userId ? serializeWish(wish, req.userId) : serializePublicWish(wish));
@@ -80,7 +81,7 @@ export const copy = async (req, res) => {
 
   const wish = await copyWish({ userId: req.userId, wishId: req.params.id });
   if (!wish) {
-    throw new HttpError(404, 'This item does not exist');
+    throw new HttpError(404, 'This item does not exist', { code: ApiErrorCode.WISH_NOT_FOUND });
   }
 
   return res.status(201).json(serializeWish(wish, req.userId));
@@ -89,7 +90,7 @@ export const copy = async (req, res) => {
 export const parse = async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    throw new HttpError(400, 'Invalid request data', errors.array());
+    throw new HttpError(400, 'Invalid request data', { errors: errors.array() });
   }
 
   const url = req.body?.url;
@@ -99,12 +100,16 @@ export const parse = async (req, res) => {
 
   const response = await fetchPublicUrl(url);
   if (!response.ok) {
-    throw new HttpError(response.status, 'Failed to fetch data from the website');
+    throw new HttpError(response.status, 'Failed to fetch data from the website', {
+      code: ApiErrorCode.PRODUCT_WEBSITE_UNAVAILABLE,
+    });
   }
 
   const parsed = await parseProduct(response.body.toString('utf8'), response.url);
   if (!parsed.title) {
-    throw new HttpError(400, 'Could not extract product data from this page');
+    throw new HttpError(400, 'Could not extract product data from this page', {
+      code: ApiErrorCode.PRODUCT_DATA_UNAVAILABLE,
+    });
   }
 
   const primaryCurrency = parsed.primaryCurrency ?? 'USD';
@@ -145,7 +150,7 @@ export const deleteItem = async (req, res) => {
   const wish = await mongoose.connection.transaction(async (session) => {
     const deletedWish = await Wish.findOneAndDelete({ _id: wishId, userId: req.userId }, { session });
 
-    if (!deletedWish) throw new HttpError(404, 'Wish not found');
+    if (!deletedWish) throw new HttpError(404, 'Wish not found', { code: ApiErrorCode.WISH_NOT_FOUND });
 
     await WishReservation.deleteOne({ _id: wishId }, { session });
 

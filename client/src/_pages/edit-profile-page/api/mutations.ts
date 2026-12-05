@@ -1,12 +1,15 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import { SESSION_QUERY_KEYS, type UserResource } from '@/entities/session';
-import { getApiErrorMessage, useApi } from '@/shared/api';
+import { useApi, useApiErrorMessage } from '@/shared/api';
 import { showErrorToast, showSuccessToast } from '@/shared/lib/notifications';
 
 import type { EditProfileValues } from '../model';
 
 export const useSaveProfile = () => {
+  const t = useTranslations('PROFILE.EDIT');
+  const getApiErrorMessage = useApiErrorMessage();
   const api = useApi();
   const queryClient = useQueryClient();
 
@@ -26,10 +29,10 @@ export const useSaveProfile = () => {
         currentUser?.id === user.id ? user : currentUser,
       );
       await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.stats });
-      showSuccessToast('Profile updated.');
+      showSuccessToast(t('SUCCESS'));
     },
     onError: (error) => {
-      showErrorToast(getApiErrorMessage(error, 'Could not save your profile. Try again.'));
+      showErrorToast(getApiErrorMessage(error, t('ERROR_SAVE_FAILED')));
     },
   });
 };

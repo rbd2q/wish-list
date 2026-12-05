@@ -1,21 +1,27 @@
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { type Control, useController } from 'react-hook-form';
-import type { InferType } from 'yup';
 
-import type { wishSchema } from './schema';
+import { WISH_FORM_CONFIG } from '../config';
+import type { WishFormValues } from './schema';
 import { getPhotoFilesError, getPhotoUrlError } from './wish-photo-validation';
 
-export const useWishPhotos = (control: Control<InferType<typeof wishSchema>>) => {
+export const useWishPhotos = (control: Control<WishFormValues>) => {
+  const t = useTranslations('WISH_FORM.VALIDATION');
   const {
     field: { value: photos, onChange },
     fieldState: { error },
   } = useController({ control, name: 'photos' });
   const [url, setUrl] = useState('');
-  const [photoError, setPhotoError] = useState('');
+  const [photoError, setPhotoError] = useState<
+    ReturnType<typeof getPhotoUrlError> | ReturnType<typeof getPhotoFilesError>
+  >();
   const blobUrls = useRef(new Set<string>());
 
-  const isFull = photos.length >= 5;
-  const message = photoError || error?.message;
+  const isFull = photos.length >= WISH_FORM_CONFIG.photosMaxCount;
+  const message = photoError
+    ? t(photoError, { limit: WISH_FORM_CONFIG.photosMaxCount, maxSize: WISH_FORM_CONFIG.photoMaxSizeMib })
+    : error?.message;
 
   useEffect(() => {
     const urls = blobUrls.current;
@@ -61,7 +67,7 @@ export const useWishPhotos = (control: Control<InferType<typeof wishSchema>>) =>
 
     if (removed && blobUrls.current.delete(removed.src)) URL.revokeObjectURL(removed.src);
     onChange(photos.filter((photo) => photo.id !== id));
-    setPhotoError('');
+    setPhotoError(undefined);
   };
 
   const setCover = (id: string) => {

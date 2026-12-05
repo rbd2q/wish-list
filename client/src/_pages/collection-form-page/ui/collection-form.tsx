@@ -1,17 +1,18 @@
 'use client';
 
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import { type Collection, CollectionColor, CollectionIcon, type CollectionValues } from '@/entities/collection';
 import { DeleteCollection } from '@/features/delete-collection';
-import { getApiErrorMessage } from '@/shared/api';
+import { useRouter } from '@/i18n/navigation';
+import { useApiErrorMessage } from '@/shared/api';
 import { navigationConfig } from '@/shared/config/navigation';
 import { Button } from '@/shared/ui/button';
 
 import { useSaveCollection } from '../api';
-import { collectionSchema } from '../model';
+import { createCollectionSchema } from '../model';
 import { CollectionColorPicker } from './collection-color-picker';
 import { CollectionIconPicker } from './collection-icon-picker';
 import { CollectionInformation } from './collection-information';
@@ -22,9 +23,11 @@ interface CollectionFormProps {
 }
 
 export const CollectionForm = ({ collection }: CollectionFormProps) => {
+  const t = useTranslations('COLLECTION_FORM');
+  const getApiErrorMessage = useApiErrorMessage();
   const { push } = useRouter();
   const { control, register, handleSubmit } = useForm<CollectionValues>({
-    resolver: yupResolver(collectionSchema),
+    resolver: yupResolver(createCollectionSchema(t)),
     defaultValues: {
       name: collection?.name ?? '',
       description: collection?.description ?? '',
@@ -33,6 +36,9 @@ export const CollectionForm = ({ collection }: CollectionFormProps) => {
     },
   });
   const { mutate: saveCollection, isPending, isError, error } = useSaveCollection(collection?.id);
+
+  const saveErrorMessage = isError ? getApiErrorMessage(error, t('ERROR_SAVE_KEEP_CHANGES')) : undefined;
+  const submitLabel = isPending ? t('BUTTON_SAVING') : collection ? t('BUTTON_SAVE') : t('BUTTON_CREATE');
 
   const returnToCollections = () => {
     push(navigationConfig.collections);
@@ -51,13 +57,13 @@ export const CollectionForm = ({ collection }: CollectionFormProps) => {
           <CollectionInformation control={control} />
           <CollectionIconPicker register={register} />
           <CollectionColorPicker register={register} />
-          {isError && (
+          {saveErrorMessage && (
             <p role="alert" className="text-sm text-destructive">
-              {getApiErrorMessage(error, 'Could not save the collection. Your changes are still here. Try again.')}
+              {saveErrorMessage}
             </p>
           )}
           <Button type="submit" isDisabled={isPending} className="w-full">
-            {isPending ? 'Saving…' : collection ? 'Save changes' : 'Create collection'}
+            {submitLabel}
           </Button>
         </fieldset>
         {collection && (

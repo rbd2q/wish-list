@@ -1,10 +1,11 @@
 import type { UseMutationResult } from '@tanstack/react-query';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import { COLLECTION_QUERY_KEYS } from '@/entities/collection';
 import { SESSION_QUERY_KEYS } from '@/entities/session';
 import { WISHLIST_QUERY_KEYS, WishListItemType } from '@/entities/wish';
-import { getApiErrorMessage, useApi } from '@/shared/api';
+import { useApi, useApiErrorMessage } from '@/shared/api';
 import { showErrorToast } from '@/shared/lib/notifications';
 
 enum WishAction {
@@ -14,6 +15,9 @@ enum WishAction {
 }
 
 const useWishMutation = (action: WishAction): UseMutationResult<WishListItemType, unknown, string> => {
+  const t = useTranslations('WISH');
+  const getApiErrorMessage = useApiErrorMessage();
+
   const api = useApi();
   const queryClient = useQueryClient();
 
@@ -39,7 +43,7 @@ const useWishMutation = (action: WishAction): UseMutationResult<WishListItemType
       return queryClient.invalidateQueries({ queryKey: WISHLIST_QUERY_KEYS.currentUser });
     },
     onError: (error) => {
-      showErrorToast(getApiErrorMessage(error, 'Could not save changes. Try again.'));
+      showErrorToast(getApiErrorMessage(error, t('SAVE_FAILED')));
     },
   });
 };

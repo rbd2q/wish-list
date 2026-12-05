@@ -1,3 +1,5 @@
+import { useLocale, useTranslations } from 'next-intl';
+
 import { formatDate } from '@/shared/lib/date';
 
 interface WishAddedDateProps {
@@ -5,6 +7,9 @@ interface WishAddedDateProps {
 }
 
 export const WishAddedDate = ({ date }: WishAddedDateProps) => {
+  const t = useTranslations('WISH_DETAILS');
+  const locale = useLocale();
+
   const addedDate = new Date(date);
   const isValidDate = !Number.isNaN(addedDate.getTime());
 
@@ -14,7 +19,9 @@ export const WishAddedDate = ({ date }: WishAddedDateProps) => {
 
   return (
     <p className="text-xs text-muted-foreground">
-      Added <time dateTime={addedDate.toISOString()}>{formatDate(addedDate)}</time>
+      {t.rich('ADDED_ON', {
+        date: () => <time dateTime={addedDate.toISOString()}>{formatDate(addedDate, locale)}</time>,
+      })}
     </p>
   );
 };

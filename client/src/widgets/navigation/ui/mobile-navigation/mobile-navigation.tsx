@@ -1,9 +1,10 @@
 'use client';
 
 import { Menu, X } from 'lucide-react';
-import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { Fragment, useEffect, useRef, useState } from 'react';
 
+import { usePathname } from '@/i18n/navigation';
 import { Brand } from '@/shared/ui/brand';
 
 import { NavigationMenu } from '../navigation-menu';
@@ -14,20 +15,27 @@ interface MobileNavigationProps {
 }
 
 export const MobileNavigation = ({ onLogout }: MobileNavigationProps) => {
+  const t = useTranslations('NAVIGATION');
   const pathname = usePathname();
 
   const menuRef = useRef<HTMLDialogElement>(null);
 
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [openMenuElement, setOpenMenuElement] = useState<HTMLDialogElement | null>(null);
 
   const closeMenu = () => {
     menuRef.current?.close();
   };
 
   const openMenu = () => {
-    menuRef.current?.showModal();
-    setIsMenuOpen(true);
+    const menuElement = menuRef.current;
+
+    if (!menuElement) return;
+
+    menuElement.showModal();
+    setOpenMenuElement(menuElement);
   };
+
+  const handleMenuClose = () => setOpenMenuElement(null);
 
   const handleLogout = () => {
     closeMenu();
@@ -58,17 +66,17 @@ export const MobileNavigation = ({ onLogout }: MobileNavigationProps) => {
           type="button"
           className={styles.header_toggle}
           onClick={openMenu}
-          aria-label="Open navigation"
-          aria-expanded={isMenuOpen}>
+          aria-label={t('BUTTON_OPEN_MENU_ARIA_LABEL')}
+          aria-expanded={!!openMenuElement}>
           <Menu aria-hidden="true" />
         </button>
       </header>
       <dialog
         ref={menuRef}
         id="mobile-navigation"
-        aria-label="Navigation"
+        aria-label={t('MOBILE_MENU_ARIA_LABEL')}
         className={styles.menu}
-        onClose={() => setIsMenuOpen(false)}
+        onClose={handleMenuClose}
         onClick={(event) => {
           if (event.target === event.currentTarget) closeMenu();
         }}>
@@ -79,12 +87,16 @@ export const MobileNavigation = ({ onLogout }: MobileNavigationProps) => {
               type="button"
               className={styles.header_toggle}
               onClick={closeMenu}
-              aria-label="Close navigation"
+              aria-label={t('BUTTON_CLOSE_MENU_ARIA_LABEL')}
               autoFocus>
               <X aria-hidden="true" />
             </button>
           </div>
-          <NavigationMenu onNavigate={closeMenu} onLogout={handleLogout} />
+          <NavigationMenu
+            onNavigate={closeMenu}
+            onLogout={handleLogout}
+            languagePopoverContainer={openMenuElement ?? undefined}
+          />
         </div>
       </dialog>
     </Fragment>

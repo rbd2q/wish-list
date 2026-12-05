@@ -1,0 +1,25 @@
+{
+  "APP": {
+    "LINK_SKIP_TO_CONTENT": "Skip to content",
+    "ERROR_SESSION_CHECK": "Unable to verify your session.",
+    "LOADING_SESSION": "Loading session…",
+    "NOT_FOUND_TITLE": "Page not found",
+    "NOT_FOUND_DESCRIPTION": "This page may have moved or been deleted.",
+    "LINK_HOME": "Back to home"
+  },
+  "METADATA": {
+    "IDEAS": "Ideas",
+    "AUTH": "Welcome",
+    "WISHLIST": "My Wishlist",
+    "WISH_DETAILS": "Wish",
+    "WISH_NEW": "Add Wish",
+    "WISH_EDIT": "Edit Wish",
+    "COLLECTIONS": "Collections",
+    "COLLECTION_DETAILS": "Collection",
+    "COLLECTION_NEW": "New Collection",
+    "COLLECTION_EDIT": "Edit Collection",
+    "PROFILE": "Profile",
+    "PROFILE_EDIT": "Edit profile",
+    "SHARED_WISHLIST": "Shared wish list"
+  }
+}

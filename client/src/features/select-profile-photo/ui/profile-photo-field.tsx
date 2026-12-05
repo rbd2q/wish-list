@@ -1,4 +1,5 @@
 import { Camera, Trash2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { type ChangeEvent, useEffect, useId, useState } from 'react';
 import { type Control, type FieldPathByValue, type FieldValues, useController } from 'react-hook-form';
 
@@ -30,6 +31,7 @@ export const ProfilePhotoField = <TValues extends FieldValues>({
   className,
   avatarClassName = 'size-20 sm:size-24',
 }: ProfilePhotoFieldProps<TValues>) => {
+  const t = useTranslations('PROFILE_PHOTO');
   const {
     field: { value, onChange, onBlur, ref },
   } = useController({ control, name });
@@ -37,11 +39,11 @@ export const ProfilePhotoField = <TValues extends FieldValues>({
   const descriptionId = useId();
 
   const photo: File | null | undefined = value;
-  const error = photo && getAvatarError(photo);
+  const error = photo && getAvatarError(photo, t);
   const avatarUrl = photo === null ? undefined : user?.avatarUrl;
 
   useEffect(() => {
-    if (!previewUrl) return;  
+    if (!previewUrl) return;
 
     return () => URL.revokeObjectURL(previewUrl);
   }, [previewUrl]);
@@ -52,7 +54,7 @@ export const ProfilePhotoField = <TValues extends FieldValues>({
     if (!file) return;
 
     onChange(file);
-    setPreviewUrl(getAvatarError(file) ? undefined : URL.createObjectURL(file));
+    setPreviewUrl(getAvatarError(file, t) ? undefined : URL.createObjectURL(file));
     currentTarget.value = '';
   };
 
@@ -74,7 +76,7 @@ export const ProfilePhotoField = <TValues extends FieldValues>({
             onBlur={onBlur}
             onChange={handleFileChange}
             disabled={isDisabled}
-            aria-label="Choose profile photo"
+            aria-label={t('INPUT_CHOOSE_PHOTO_ARIA_LABEL')}
             aria-describedby={descriptionId}
             aria-invalid={!!error}
             className="absolute inset-0 z-10 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
@@ -93,10 +95,10 @@ export const ProfilePhotoField = <TValues extends FieldValues>({
           </div>
           <div className="min-w-0">
             <p id={error ? undefined : descriptionId} className="text-sm text-muted-foreground">
-              {PROFILE_AVATAR_CONFIG.formatsLabel} · Max {PROFILE_AVATAR_CONFIG.maxMegabytes} MB
+              {t('FORMATS_AND_LIMIT', { max: PROFILE_AVATAR_CONFIG.maxMegabytes })}
             </p>
             <span className="mt-1 inline-block text-sm font-medium text-primary">
-              {photo ? 'Change file' : 'Choose file'}
+              {photo ? t('BUTTON_CHANGE_FILE') : t('BUTTON_CHOOSE_FILE')}
             </span>
             <p aria-live="polite" className="truncate text-sm text-muted-foreground">
               {photo?.name}
@@ -109,7 +111,7 @@ export const ProfilePhotoField = <TValues extends FieldValues>({
             variant="danger-soft"
             size="sm"
             className="shrink-0"
-            aria-label="Remove photo"
+            aria-label={t('BUTTON_REMOVE_PHOTO_ARIA_LABEL')}
             isIconOnly
             isDisabled={isDisabled}
             onPress={handleRemovePhoto}>

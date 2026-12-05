@@ -1,8 +1,8 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { noop } from 'lodash';
-import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { InferType } from 'yup';
 
 import { WishListItemType, WishPriority } from '@/entities/wish';
 import { CURRENCY_OPTIONS, CurrencyEnum } from '@/shared/lib/currency';
@@ -14,13 +14,11 @@ import { FormSelect } from '@/shared/ui/form-select';
 import { FormTextarea } from '@/shared/ui/form-textarea';
 
 import { useParseLink, useSaveWish } from '../../api';
-import { applyParsedWish, wishSchema } from '../../model';
+import { applyParsedWish, createWishSchema, type WishFormValues } from '../../model';
 import { CollectionsField } from './collections-field';
 import { PhotoEditor } from './photo-editor';
 import { PriorityField } from './priority-field';
 import { WishPreview } from './wish-preview';
-
-type Values = InferType<typeof wishSchema>;
 
 interface AddItemFormProps {
   onBack: () => void;
@@ -30,11 +28,15 @@ interface AddItemFormProps {
 }
 
 export const AddItemForm = ({ onBack, preferredCurrency, wish, collectionId }: AddItemFormProps) => {
+  const t = useTranslations('WISH_FORM');
+  const tValidation = useTranslations('WISH_FORM.VALIDATION');
+
   const { mutateAsync: saveWish, isPending: isSaving } = useSaveWish(wish?.id);
   const { mutateAsync: parseLink, isPending: isParsing } = useParseLink();
 
   const [images, setImages] = useState<string[]>([]);
   const savedPrice = wish?.prices?.[wish.primaryCurrency];
+  const resolver = useMemo(() => yupResolver(createWishSchema(tValidation)), [tValidation]);
   const {
     control,
     handleSubmit,
@@ -43,8 +45,8 @@ export const AddItemForm = ({ onBack, preferredCurrency, wish, collectionId }: A
     getFieldState,
     trigger,
     formState: { isSubmitting },
-  } = useForm<Values>({
-    resolver: yupResolver(wishSchema),
+  } = useForm<WishFormValues>({
+    resolver,
     defaultValues: {
       priority: wish?.priority ?? WishPriority.MEDIUM,
       title: wish?.title ?? '',
@@ -62,7 +64,7 @@ export const AddItemForm = ({ onBack, preferredCurrency, wish, collectionId }: A
   const preview = photos?.[0]?.src;
   const isPending = isSubmitting || isSaving || isParsing;
 
-  const handleSave = async (values: Values) => {
+  const handleSave = async (values: WishFormValues) => {
     try {
       await saveWish(values);
       onBack();
@@ -94,40 +96,38 @@ export const AddItemForm = ({ onBack, preferredCurrency, wish, collectionId }: A
         noValidate
         className="min-w-0 rounded-2xl border border-border bg-surface p-5 md:p-8">
         <div className="mb-6 flex items-center justify-between gap-4">
-          <h1 className="text-2xl font-semibold">{wish ? 'Edit wish' : 'Add wish'}</h1>
+          <h1 className="text-2xl font-semibold">{t(wish ? 'EDIT_TITLE' : 'ADD_TITLE')}</h1>
           <Button type="button" variant="secondary" onPress={onBack}>
-            Cancel
+            {t('BUTTON_CANCEL')}
           </Button>
         </div>
-        <FormField htmlFor="url" label="Product link">
+        <FormField htmlFor="url" label={t('PRODUCT_URL_LABEL')}>
           <FormInput id="url" name="url" placeholder="https://…" control={control} />
         </FormField>
         <Button type="button" variant="secondary" onPress={handleParse} isDisabled={isPending}>
-          Autofill from link
+          {t('BUTTON_AUTOFILL')}
         </Button>
-        <p className="my-4 text-sm text-muted-foreground">
-          Enter details manually or autofill from a product link. Your manual changes are kept.
-        </p>
-        <FormField htmlFor="title" label="Title" required>
+        <p className="my-4 text-sm text-muted-foreground">{t('AUTOFILL_HINT')}</p>
+        <FormField htmlFor="title" label={t('TITLE_LABEL')} required>
           <FormInput id="title" name="title" control={control} />
         </FormField>
-        <FormField htmlFor="description" label="Description">
+        <FormField htmlFor="description" label={t('DESCRIPTION_LABEL')}>
           <FormTextarea id="description" name="description" control={control} />
         </FormField>
         <div className="grid grid-cols-2 gap-3">
-          <FormField htmlFor="price" label="Price">
+          <FormField htmlFor="price" label={t('PRICE_LABEL')}>
             <FormInput id="price" name="price" inputMode="decimal" control={control} />
           </FormField>
-          <FormField htmlFor="currency" label="Currency" required>
+          <FormField htmlFor="currency" label={t('CURRENCY_LABEL')} required>
             <FormSelect id="currency" name="primaryCurrency" control={control} options={CURRENCY_OPTIONS} />
           </FormField>
         </div>
         <PhotoEditor control={control} candidates={images} isDisabled={isPending} />
         <PriorityField control={control} />
         <CollectionsField control={control} />
-        <FormCheckbox name="isHidden" control={control} label="Hide from others" />
+        <FormCheckbox name="isHidden" control={control} label={t('HIDE_FROM_OTHERS_LABEL')} />
         <Button className="mt-6" type="submit" isDisabled={isPending} isPending={isPending}>
-          {isSaving ? 'Uploading photos and saving…' : wish ? 'Save changes' : 'Add wish'}
+          {t(isSaving ? 'BUTTON_SAVING' : wish ? 'BUTTON_SAVE' : 'BUTTON_ADD_WISH')}
         </Button>
       </form>
       <WishPreview

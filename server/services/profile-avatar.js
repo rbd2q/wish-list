@@ -1,6 +1,7 @@
 import { v2 as cloudinary } from 'cloudinary';
 import sharp from 'sharp';
 
+import { ApiErrorCode } from '../errors/api-error-code.js';
 import { HttpError } from '../errors/http-error.js';
 import { getCloudinaryConfig, uploadBufferToCloudinary } from './cloudinary/index.js';
 
@@ -28,13 +29,13 @@ export const uploadProfileAvatar = async (photo) => {
       .webp()
       .toBuffer();
   } catch {
-    throw new HttpError(400, 'Use a valid JPEG, PNG, WebP or AVIF photo.');
+    throw new HttpError(400, 'Use a valid JPEG, PNG, WebP or AVIF photo.', { code: ApiErrorCode.UNSUPPORTED_PHOTO });
   }
 
   const { cloudName, apiKey, apiSecret } = getCloudinaryConfig();
 
   if (!cloudName || !apiKey || !apiSecret) {
-    throw new HttpError(503, 'Photo uploads are unavailable.');
+    throw new HttpError(503, 'Photo uploads are unavailable.', { code: ApiErrorCode.PHOTO_UPLOADS_UNAVAILABLE });
   }
 
   try {
@@ -43,7 +44,7 @@ export const uploadProfileAvatar = async (photo) => {
     return { avatarUrl, avatarPublicId };
   } catch (error) {
     console.error('Profile photo upload failed', error);
-    throw new HttpError(503, 'Could not upload your photo. Try again.');
+    throw new HttpError(503, 'Could not upload your photo. Try again.', { code: ApiErrorCode.PHOTO_UPLOAD_FAILED });
   }
 };
 

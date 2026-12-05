@@ -1,0 +1,25 @@
+{
+  "APP": {
+    "LINK_SKIP_TO_CONTENT": "Перейти к содержимому",
+    "ERROR_SESSION_CHECK": "Не удалось проверить сеанс.",
+    "LOADING_SESSION": "Проверяем сеанс…",
+    "NOT_FOUND_TITLE": "Страница не найдена",
+    "NOT_FOUND_DESCRIPTION": "Возможно, страница переехала или была удалена.",
+    "LINK_HOME": "На главную"
+  },
+  "METADATA": {
+    "IDEAS": "Идеи",
+    "AUTH": "Добро пожаловать",
+    "WISHLIST": "Мои желания",
+    "WISH_DETAILS": "Желание",
+    "WISH_NEW": "Добавление желания",
+    "WISH_EDIT": "Редактирование желания",
+    "COLLECTIONS": "Коллекции",
+    "COLLECTION_DETAILS": "Коллекция",
+    "COLLECTION_NEW": "Новая коллекция",
+    "COLLECTION_EDIT": "Редактирование коллекции",
+    "PROFILE": "Профиль",
+    "PROFILE_EDIT": "Редактирование профиля",
+    "SHARED_WISHLIST": "Общий список желаний"
+  }
+}

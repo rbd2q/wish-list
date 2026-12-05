@@ -1,3 +1,5 @@
+import { useLocale, useTranslations } from 'next-intl';
+
 import { CurrencyEnum, formatPrice, type PriceType } from '@/shared/lib/currency';
 
 interface PricesBlockProps {
@@ -6,10 +8,13 @@ interface PricesBlockProps {
 }
 
 export const PricesBlock = ({ prices, preferredCurrency }: PricesBlockProps) => {
-  const primaryPrice = formatPrice(prices?.[preferredCurrency], preferredCurrency) ?? 'Price not specified';
+  const t = useTranslations('WISH');
+  const locale = useLocale();
+
+  const primaryPrice = formatPrice(prices?.[preferredCurrency], preferredCurrency, locale) ?? t('PRICE_NOT_SPECIFIED');
   const secondaryPrices = Object.values(CurrencyEnum)
     .filter((currency) => currency !== preferredCurrency)
-    .map((currency) => formatPrice(prices?.[currency], currency))
+    .map((currency) => formatPrice(prices?.[currency], currency, locale))
     .filter((price) => price !== undefined)
     .join(' / ');
 

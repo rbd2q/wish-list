@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { RequestError } from '@/shared/ui/request-error';
 
 import { useChangeMembership } from './api';
@@ -11,6 +13,7 @@ interface CollectionPageProps {
 }
 
 export const CollectionPage = ({ id }: CollectionPageProps) => {
+  const t = useTranslations('COLLECTION_DETAILS');
   const {
     collection,
     wishes,
@@ -32,7 +35,7 @@ export const CollectionPage = ({ id }: CollectionPageProps) => {
   };
 
   if (!isLoading && (isError || !collection)) {
-    return <RequestError message="Could not load the collection." onRetry={handleRetry} />;
+    return <RequestError message={t('ERROR_LOAD')} onRetry={handleRetry} />;
   }
 
   return (

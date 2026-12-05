@@ -1,4 +1,5 @@
 import { SUPPORTED_CURRENCIES } from '../constants/currencies.js';
+import { ApiErrorCode } from '../errors/api-error-code.js';
 import { HttpError } from '../errors/http-error.js';
 import { parseMultipartForm, validateProfilePhoto } from './profile-photo-validator.js';
 
@@ -36,7 +37,7 @@ export const parseProfileUpdate = async (req) => {
   }
 
   if (photo !== undefined && photo !== null) {
-    if (!isMultipart) throw new HttpError(400, 'Choose a valid photo file.');
+    if (!isMultipart) throw new HttpError(400, 'Choose a valid photo file.', { code: ApiErrorCode.INVALID_PHOTO });
 
     validateProfilePhoto(photo);
   } else if (photo === undefined && !Object.keys(fields).length) {

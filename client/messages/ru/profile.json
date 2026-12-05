@@ -1,0 +1,40 @@
+{
+  "PROFILE": {
+    "TITLE": "Профиль",
+    "LOADING": "Загрузка профиля…",
+    "LINK_EDIT_PROFILE": "Редактировать профиль",
+    "WISH_COUNT_LABEL": "Желания",
+    "COLLECTION_COUNT_LABEL": "Коллекции",
+    "TOTAL_VALUE_LABEL": "Общая стоимость",
+    "RECENT_TITLE": "Недавние желания",
+    "LINK_VIEW_ALL_WISHES": "Смотреть все",
+    "EMPTY_TITLE": "Здесь начнётся ваш список желаний",
+    "EMPTY_DESCRIPTION": "Добавьте первое желание. Здесь будут появляться ваши недавние желания.",
+    "LINK_ADD_WISH": "Добавить желание",
+    "EDIT": {
+      "TITLE": "Редактирование профиля",
+      "LINK_BACK": "Назад к профилю",
+      "PHOTO_LABEL": "Фото профиля",
+      "PERSONAL_INFORMATION_TITLE": "Личная информация",
+      "NAME_LABEL": "Отображаемое имя",
+      "CURRENCY_LABEL": "Валюта по умолчанию",
+      "CURRENCY_DESCRIPTION": "Используется для новых желаний и общей стоимости в профиле.",
+      "BUTTON_CANCEL": "Отмена",
+      "BUTTON_SAVE": "Сохранить изменения",
+      "NAME_REQUIRED": "Введите отображаемое имя.",
+      "NAME_TOO_LONG": "{max, plural, one {Введите не больше # символа.} other {Введите не больше # символов.}}",
+      "CURRENCY_REQUIRED": "Выберите валюту.",
+      "SUCCESS": "Профиль обновлён.",
+      "ERROR_SAVE_FAILED": "Не удалось сохранить профиль. Попробуйте ещё раз."
+    }
+  },
+  "PROFILE_PHOTO": {
+    "INPUT_CHOOSE_PHOTO_ARIA_LABEL": "Выбрать фото профиля",
+    "FORMATS_AND_LIMIT": "JPEG, PNG, WebP или AVIF · до {max} МБ",
+    "BUTTON_CHANGE_FILE": "Заменить файл",
+    "BUTTON_CHOOSE_FILE": "Выбрать файл",
+    "BUTTON_REMOVE_PHOTO_ARIA_LABEL": "Удалить фото",
+    "ERROR_FORMAT": "Выберите фото в формате JPEG, PNG, WebP или AVIF.",
+    "ERROR_TOO_LARGE": "Выберите фото размером до {max} МБ."
+  }
+}

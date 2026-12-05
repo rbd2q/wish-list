@@ -1,4 +1,5 @@
 import { Copy, Eye } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { Fragment } from 'react';
 
 import { type Collection, CollectionSharingStatus } from '@/entities/collection';
@@ -14,6 +15,7 @@ interface CollectionSharingProps {
 }
 
 export const CollectionSharing = ({ collection }: CollectionSharingProps) => {
+  const t = useTranslations('COLLECTION_DETAILS.SHARING');
   const { id, isShared } = collection;
   const { mutate: changeSharing, isPending: isChangingSharing } = useChangeSharing(id);
   const { mutateAsync: readSharingLink, isPending: isReadingLink } = useReadSharingLink(id);
@@ -36,10 +38,10 @@ export const CollectionSharing = ({ collection }: CollectionSharingProps) => {
     try {
       // Safari requires starting the clipboard write within the click handler.
       await navigator.clipboard.write([new ClipboardItem({ 'text/plain': currentUrl })]);
-      showSuccessToast('Link copied.');
+      showSuccessToast(t('LINK_COPIED'));
     } catch {
       if (await currentUrl.catch(() => null)) {
-        showErrorToast('Could not copy the link. Open Guest preview to copy the address.');
+        showErrorToast(t('ERROR_COPY'));
       }
     }
   };
@@ -48,7 +50,7 @@ export const CollectionSharing = ({ collection }: CollectionSharingProps) => {
     const preview = window.open('about:blank', '_blank');
 
     if (!preview) {
-      showErrorToast('Could not open Guest preview. Allow pop-ups and try again.');
+      showErrorToast(t('ERROR_PREVIEW'));
 
       return;
     }
@@ -67,14 +69,12 @@ export const CollectionSharing = ({ collection }: CollectionSharingProps) => {
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <h2 id="collection-sharing-heading" className="font-semibold">
-            Sharing
+            {t('TITLE')}
           </h2>
           <CollectionSharingStatus isShared={isShared} />
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
-          {isShared
-            ? 'Anyone with the link can see your active, visible wishes. Disabling sharing revokes this link.'
-            : 'Enable sharing to let friends see your active, visible wishes.'}
+          {t(isShared ? 'ENABLED_DESCRIPTION' : 'DISABLED_DESCRIPTION')}
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -85,13 +85,13 @@ export const CollectionSharing = ({ collection }: CollectionSharingProps) => {
           isDisabled={isReadingLink}
           isPending={isChangingSharing}
           onPress={handleToggleSharing}>
-          {isShared ? 'Disable sharing' : 'Enable sharing'}
+          {t(isShared ? 'BUTTON_DISABLE' : 'BUTTON_ENABLE')}
         </Button>
         {isShared && (
           <Fragment>
             <Button type="button" size="sm" isDisabled={isChangingSharing || isReadingLink} onPress={handleCopyLink}>
               <Copy aria-hidden="true" />
-              Copy link
+              {t('BUTTON_COPY_LINK')}
             </Button>
             <Button
               type="button"
@@ -99,7 +99,7 @@ export const CollectionSharing = ({ collection }: CollectionSharingProps) => {
               isDisabled={isChangingSharing || isReadingLink}
               onPress={handleGuestPreview}>
               <Eye aria-hidden="true" />
-              Guest preview
+              {t('BUTTON_GUEST_PREVIEW')}
             </Button>
           </Fragment>
         )}

@@ -1,11 +1,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import { type Collection, COLLECTION_QUERY_KEYS, type CollectionValues } from '@/entities/collection';
 import { SESSION_QUERY_KEYS } from '@/entities/session';
-import { getApiErrorMessage, useApi } from '@/shared/api';
+import { useApi, useApiErrorMessage } from '@/shared/api';
 import { showErrorToast, showSuccessToast } from '@/shared/lib/notifications';
 
 export const useSaveCollection = (id?: string) => {
+  const t = useTranslations('COLLECTION_FORM');
+  const getApiErrorMessage = useApiErrorMessage();
   const api = useApi();
   const queryClient = useQueryClient();
 
@@ -32,10 +35,10 @@ export const useSaveCollection = (id?: string) => {
         queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.stats });
       }
 
-      showSuccessToast(id ? 'Collection updated.' : 'Collection created.');
+      showSuccessToast(id ? t('SAVED') : t('CREATED'));
     },
     onError: (error) => {
-      showErrorToast(getApiErrorMessage(error, 'Could not save the collection. Try again.'));
+      showErrorToast(getApiErrorMessage(error, t('ERROR_SAVE')));
     },
   });
 };

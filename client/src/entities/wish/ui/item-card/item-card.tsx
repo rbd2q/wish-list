@@ -1,9 +1,10 @@
 import clsx from 'clsx';
 import { Gift } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import { FC, ReactNode, SyntheticEvent } from 'react';
 
+import { Link } from '@/i18n/navigation';
 import { navigationConfig } from '@/shared/config/navigation';
 import { CurrencyEnum, formatPrice } from '@/shared/lib/currency';
 
@@ -26,9 +27,12 @@ export const ItemCard: FC<ItemCardProps> = ({
   variant = ItemCardVariant.DEFAULT,
   showPriority = true,
 }) => {
+  const t = useTranslations('WISH');
+  const locale = useLocale();
+
   const isCompact = variant === ItemCardVariant.COMPACT;
   const coverImageUrl = item.imageUrls[0];
-  const price = formatPrice(item.prices?.[preferredCurrency], preferredCurrency) ?? 'Price not specified';
+  const price = formatPrice(item.prices?.[preferredCurrency], preferredCurrency, locale) ?? t('PRICE_NOT_SPECIFIED');
 
   const handleImageError = (event: SyntheticEvent<HTMLImageElement>) => {
     event.currentTarget.style.visibility = 'hidden';
@@ -38,14 +42,14 @@ export const ItemCard: FC<ItemCardProps> = ({
     <article className="group/wish-card flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-shadow duration-200 hover:shadow-lg hover:shadow-gray-500/20 motion-reduce:transition-none">
       <Link
         href={navigationConfig.wish(item.id)}
-        aria-label={`View ${item.title}`}
+        aria-label={t('LINK_VIEW_ARIA_LABEL', { title: item.title })}
         className={clsx(
           'relative block shrink-0 overflow-hidden bg-surface-secondary',
           isCompact ? 'aspect-square' : 'h-60',
         )}>
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted-foreground">
           <Gift size={32} aria-hidden="true" />
-          <span className="text-sm">Image unavailable</span>
+          <span className="text-sm">{t('IMAGE_UNAVAILABLE')}</span>
         </div>
         {coverImageUrl ? (
           <Image
@@ -67,7 +71,7 @@ export const ItemCard: FC<ItemCardProps> = ({
         ) : null}
         {isCompact && item.isCompleted ? (
           <span className="absolute bottom-4 left-4 rounded-full bg-surface/95 px-2 py-0.5 text-[10px] font-medium text-foreground">
-            Completed
+            {t('COMPLETED')}
           </span>
         ) : null}
         {showPriority ? (

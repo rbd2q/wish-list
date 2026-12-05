@@ -1,7 +1,7 @@
 import { WishPriority } from '@/entities/wish';
 
-export const PRIORITY_OPTIONS: Array<{ value: WishPriority; label: string }> = [
-  { value: WishPriority.LOW, label: 'Low' },
-  { value: WishPriority.MEDIUM, label: 'Medium' },
-  { value: WishPriority.HIGH, label: 'High' },
-];
+export const PRIORITY_OPTIONS = [
+  { value: WishPriority.LOW, label: 'PRIORITY_LOW' },
+  { value: WishPriority.MEDIUM, label: 'PRIORITY_MEDIUM' },
+  { value: WishPriority.HIGH, label: 'PRIORITY_HIGH' },
+] as const;

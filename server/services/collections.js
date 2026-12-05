@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 
+import { ApiErrorCode } from '../errors/api-error-code.js';
 import { HttpError } from '../errors/http-error.js';
 import Collection from '../models/Collection.js';
 import Wish from '../models/Wish.js';
@@ -8,14 +9,16 @@ import { validateId } from '../validators/collection-validator.js';
 
 export async function requireOwnCollection(userId, id) {
   const collection = await Collection.findOne({ _id: validateId(id), userId });
-  if (!collection) throw new HttpError(404, 'List not found');
+  if (!collection) throw new HttpError(404, 'List not found', { code: ApiErrorCode.COLLECTION_NOT_FOUND });
   return collection;
 }
 
 export async function validateOwnCollections(userId, collectionIds) {
   if (!collectionIds.length) return;
   const count = await Collection.countDocuments({ _id: { $in: collectionIds }, userId });
-  if (count !== collectionIds.length) throw new HttpError(404, 'List not found');
+  if (count !== collectionIds.length) {
+    throw new HttpError(404, 'List not found', { code: ApiErrorCode.COLLECTION_NOT_FOUND });
+  }
 }
 
 export async function lockOwnCollections(userId, collectionIds, session) {
@@ -27,7 +30,7 @@ export async function lockOwnCollections(userId, collectionIds, session) {
     { session, timestamps: false },
   );
   if (result.matchedCount !== collectionIds.length) {
-    throw new HttpError(404, 'List not found');
+    throw new HttpError(404, 'List not found', { code: ApiErrorCode.COLLECTION_NOT_FOUND });
   }
 }
 
@@ -80,7 +83,7 @@ export const enableCollectionSharing = async (userId, id) => {
     { timestamps: false, updatePipeline: true },
   ).select('_id');
 
-  if (!collection) throw new HttpError(404, 'List not found');
+  if (!collection) throw new HttpError(404, 'List not found', { code: ApiErrorCode.COLLECTION_NOT_FOUND });
 };
 
 export const disableCollectionSharing = async (userId, id) => {
@@ -90,14 +93,14 @@ export const disableCollectionSharing = async (userId, id) => {
     { timestamps: false },
   );
 
-  if (!matchedCount) throw new HttpError(404, 'List not found');
+  if (!matchedCount) throw new HttpError(404, 'List not found', { code: ApiErrorCode.COLLECTION_NOT_FOUND });
 };
 
 export async function removeCollection(userId, id) {
   validateId(id);
   await mongoose.connection.transaction(async (session) => {
     const collection = await Collection.findOneAndDelete({ _id: id, userId }, { session });
-    if (!collection) throw new HttpError(404, 'List not found');
+    if (!collection) throw new HttpError(404, 'List not found', { code: ApiErrorCode.COLLECTION_NOT_FOUND });
     await Wish.updateMany(
       { userId, collectionIds: collection._id },
       { $pull: { collectionIds: collection._id } },
@@ -110,7 +113,7 @@ export async function setWishCollections(userId, wishId, collectionIds) {
   validateId(wishId);
   return mongoose.connection.transaction(async (session) => {
     const wish = await Wish.findOne({ _id: wishId, userId }).session(session);
-    if (!wish) throw new HttpError(404, 'Wish not found');
+    if (!wish) throw new HttpError(404, 'Wish not found', { code: ApiErrorCode.WISH_NOT_FOUND });
     await lockOwnCollections(userId, collectionIds, session);
     wish.collectionIds = collectionIds;
     await wish.save({ session });

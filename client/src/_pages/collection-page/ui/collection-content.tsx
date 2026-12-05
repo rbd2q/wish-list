@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import type { WishListItemType } from '@/entities/wish';
 import type { CurrencyEnum } from '@/shared/lib/currency';
 import { RequestError } from '@/shared/ui/request-error';
@@ -24,15 +26,17 @@ export const CollectionContent = ({
   onRemove,
   onRetry,
 }: CollectionContentProps) => {
+  const t = useTranslations('COLLECTION_DETAILS');
+
   if (isLoading) return <CollectionWishesSkeleton />;
 
-  if (isError) return <RequestError message="Could not load collection wishes." onRetry={onRetry} />;
+  if (isError) return <RequestError message={t('ERROR_LOAD_WISHES')} onRetry={onRetry} />;
 
   if (!items.length) {
     return (
       <div className="rounded-2xl border border-border bg-surface p-8 text-center">
-        <h2 className="text-xl font-semibold">No wishes yet</h2>
-        <p className="mt-2 text-muted-foreground">Create a wish or add one from your wishlist to this collection.</p>
+        <h2 className="text-xl font-semibold">{t('EMPTY_TITLE')}</h2>
+        <p className="mt-2 text-muted-foreground">{t('EMPTY_DESCRIPTION')}</p>
       </div>
     );
   }

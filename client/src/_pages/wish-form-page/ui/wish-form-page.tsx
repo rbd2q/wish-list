@@ -1,10 +1,12 @@
 'use client';
 
 import { LoaderCircle } from 'lucide-react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 import { useCurrentUser } from '@/entities/session';
 import { useGetWishItem } from '@/entities/wish';
+import { useRouter } from '@/i18n/navigation';
 import { navigationConfig } from '@/shared/config/navigation';
 import { RequestError } from '@/shared/ui/request-error';
 
@@ -16,6 +18,9 @@ interface WishFormPageProps {
 }
 
 export const WishFormPage = ({ id }: WishFormPageProps) => {
+  const t = useTranslations('WISH_FORM');
+  const tWish = useTranslations('WISH');
+
   const { push } = useRouter();
   const searchParams = useSearchParams();
   const collectionId = searchParams.get('collectionId') ?? undefined;
@@ -41,21 +46,18 @@ export const WishFormPage = ({ id }: WishFormPageProps) => {
     return (
       <div role="status" className="flex min-h-64 w-full flex-col items-center justify-center gap-3">
         <LoaderCircle aria-hidden="true" className="size-10 animate-spin text-primary motion-reduce:animate-none" />
-        <span>{id ? 'Loading wish…' : 'Loading profile…'}</span>
+        <span>{t(id ? 'LOADING_WISH' : 'LOADING_PROFILE')}</span>
       </div>
     );
   }
 
   if (!user || (id && isError)) {
-    return (
-      <RequestError
-        message={isUserError ? 'Could not load your profile.' : 'Could not load the wish.'}
-        onRetry={handleRetry}
-      />
-    );
+    const message = isUserError ? t('PROFILE_LOAD_FAILED') : tWish('LOAD_WISH_FAILED');
+
+    return <RequestError message={message} onRetry={handleRetry} />;
   }
 
-  if (id && !editableWish) return <p>This wish is unavailable for editing.</p>;
+  if (id && !editableWish) return <p>{t('WISH_EDIT_UNAVAILABLE')}</p>;
 
   return (
     <AddItemForm

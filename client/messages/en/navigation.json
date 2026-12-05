@@ -1,0 +1,15 @@
+{
+  "NAVIGATION": {
+    "SIDEBAR_ARIA_LABEL": "Sidebar",
+    "MAIN_ARIA_LABEL": "Main navigation",
+    "MOBILE_MENU_ARIA_LABEL": "Navigation",
+    "BUTTON_OPEN_MENU_ARIA_LABEL": "Open navigation",
+    "BUTTON_CLOSE_MENU_ARIA_LABEL": "Close navigation",
+    "LINK_ADD_WISH": "Add item",
+    "LINK_WISHLIST": "My Wishlist",
+    "LINK_COLLECTIONS": "Collections",
+    "LINK_IDEAS": "Ideas",
+    "LINK_PROFILE": "Profile",
+    "BUTTON_SIGN_OUT": "Sign out"
+  }
+}

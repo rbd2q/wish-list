@@ -1,5 +1,6 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
+import { useTranslations } from 'next-intl';
 
 import { useApi } from '@/shared/api';
 
@@ -7,11 +8,12 @@ import type { WishCatalogItem, WishListItemType } from '../model';
 import { WISHLIST_QUERY_KEYS } from './query-keys';
 
 export const useGetMyWishlist = (): UseQueryResult<WishListItemType[]> => {
+  const t = useTranslations('WISH');
   const api = useApi();
 
   return useQuery({
     queryKey: WISHLIST_QUERY_KEYS.currentUser,
-    meta: { errorMessage: 'Could not load your wishlist.' },
+    meta: { errorMessage: t('LOAD_WISHLIST_FAILED') },
     queryFn: async ({ signal }) => {
       const { data } = await api.get<WishListItemType[]>(`/api/wish`, { signal });
 
@@ -21,12 +23,13 @@ export const useGetMyWishlist = (): UseQueryResult<WishListItemType[]> => {
 };
 
 export const useGetWishItem = (itemId: string): UseQueryResult<WishCatalogItem | WishListItemType | null> => {
+  const t = useTranslations('WISH');
   const api = useApi();
 
   return useQuery({
     queryKey: WISHLIST_QUERY_KEYS.detail(itemId),
     enabled: !!itemId,
-    meta: { errorMessage: 'Could not load the wish.' },
+    meta: { errorMessage: t('LOAD_WISH_FAILED') },
     queryFn: async ({ signal }) => {
       try {
         const { data } = await api.get<WishCatalogItem | WishListItemType>(`/api/wish/${encodeURIComponent(itemId)}`, {
@@ -44,11 +47,12 @@ export const useGetWishItem = (itemId: string): UseQueryResult<WishCatalogItem |
 };
 
 export const useGetIdeas = (): UseQueryResult<WishCatalogItem[]> => {
+  const t = useTranslations('IDEAS');
   const api = useApi();
 
   return useQuery({
     queryKey: WISHLIST_QUERY_KEYS.ideas,
-    meta: { errorMessage: 'Could not load ideas.' },
+    meta: { errorMessage: t('LOAD_FAILED') },
     queryFn: async ({ signal }) => {
       const { data } = await api.get<WishCatalogItem[]>(`/api/wish/ideas`, { signal });
 
@@ -58,11 +62,12 @@ export const useGetIdeas = (): UseQueryResult<WishCatalogItem[]> => {
 };
 
 export const useRecentWishes = (): UseQueryResult<WishListItemType[]> => {
+  const t = useTranslations('WISH');
   const api = useApi();
 
   return useQuery({
     queryKey: WISHLIST_QUERY_KEYS.recent,
-    meta: { errorMessage: 'Could not load your recent wishes.' },
+    meta: { errorMessage: t('LOAD_RECENT_WISHES_FAILED') },
     queryFn: async ({ signal }) => {
       const { data } = await api.get<WishListItemType[]>('/api/wish/recent', { signal });
 

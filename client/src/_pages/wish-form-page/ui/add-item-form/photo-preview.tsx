@@ -1,5 +1,6 @@
 import { Modal } from '@heroui/react';
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 
 interface PhotoPreviewProps {
   src: string;
@@ -8,6 +9,8 @@ interface PhotoPreviewProps {
 }
 
 export const PhotoPreview = ({ src, title, onClose }: PhotoPreviewProps) => {
+  const t = useTranslations('WISH_FORM.PHOTOS');
+
   const handleOpenChange = (isOpen: boolean) => {
     if (!isOpen) onClose();
   };
@@ -17,7 +20,7 @@ export const PhotoPreview = ({ src, title, onClose }: PhotoPreviewProps) => {
       <Modal.Backdrop>
         <Modal.Container placement="center" className="w-[calc(100%_-_2rem)] max-w-3xl">
           <Modal.Dialog className="max-h-[90dvh] overflow-auto rounded-2xl p-4 md:p-6">
-            <Modal.CloseTrigger aria-label="Close photo preview" />
+            <Modal.CloseTrigger aria-label={t('BUTTON_CLOSE_PREVIEW_ARIA_LABEL')} />
             <Modal.Header className="pr-10">
               <Modal.Heading className="wrap-anywhere">{title}</Modal.Heading>
             </Modal.Header>

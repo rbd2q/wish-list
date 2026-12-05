@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Fragment } from 'react';
 
 import { useGetMyWishlist } from '@/entities/wish';
@@ -10,6 +11,9 @@ import { useWishlistFilters } from './model';
 import { WishlistEmpty, WishlistFilters, WishlistHeader, WishlistStatus } from './ui';
 
 export const WishListPage = () => {
+  const t = useTranslations('WISHLIST');
+  const tWish = useTranslations('WISH');
+
   const { data, isLoading, isError, refetch } = useGetMyWishlist();
   const {
     wishes,
@@ -62,15 +66,15 @@ export const WishListPage = () => {
         <WishlistItemsSkeleton />
       ) : isError ? (
         <div role="alert" className="rounded-xl border border-border bg-surface p-6">
-          <p>Could not load your wishlist.</p>
+          <p>{tWish('LOAD_WISHLIST_FAILED')}</p>
           <Button className="mt-4" onPress={handleRetry}>
-            Try again
+            {t('BUTTON_TRY_AGAIN')}
           </Button>
         </div>
       ) : displayedItems.length ? (
         <Fragment>
           <p role="status" className="sr-only">
-            {displayedItems.length} wishes found
+            {t('RESULT_COUNT', { count: displayedItems.length })}
           </p>
           <WishlistItems items={displayedItems} preferredCurrency={currency} />
         </Fragment>

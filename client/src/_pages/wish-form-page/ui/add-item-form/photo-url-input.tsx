@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { type ChangeEvent, Fragment, type KeyboardEvent } from 'react';
 
 import { Button } from '@/shared/ui/button';
@@ -11,6 +12,8 @@ interface PhotoUrlInputProps {
 }
 
 export const PhotoUrlInput = ({ url, onUrlChange, onAdd, isDisabled, errorId }: PhotoUrlInputProps) => {
+  const t = useTranslations('WISH_FORM.PHOTOS');
+
   const handleUrl = (event: ChangeEvent<HTMLInputElement>) => {
     onUrlChange(event.target.value);
   };
@@ -29,7 +32,7 @@ export const PhotoUrlInput = ({ url, onUrlChange, onAdd, isDisabled, errorId }: 
   return (
     <Fragment>
       <label htmlFor="photo-url" className="text-sm font-medium">
-        Or add an image URL
+        {t('URL_LABEL')}
       </label>
       <div className="flex min-w-0 flex-wrap gap-2">
         <input
@@ -42,7 +45,7 @@ export const PhotoUrlInput = ({ url, onUrlChange, onAdd, isDisabled, errorId }: 
           aria-describedby={errorId}
         />
         <Button type="button" variant="secondary" onPress={handleAddUrl} isDisabled={isDisabled}>
-          Add image
+          {t('BUTTON_ADD_URL')}
         </Button>
       </div>
     </Fragment>

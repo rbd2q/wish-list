@@ -1,18 +1,21 @@
+import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { type Control, useController } from 'react-hook-form';
-import type { InferType } from 'yup';
 
 import { CollectionOptions, useMyCollections } from '@/entities/collection';
 import { FormError } from '@/shared/ui/form-error';
 import { RequestError } from '@/shared/ui/request-error';
 
-import type { wishSchema } from '../../model';
+import type { WishFormValues } from '../../model';
 
 interface FormCollectionOptionsProps {
-  control: Control<InferType<typeof wishSchema>>;
+  control: Control<WishFormValues>;
 }
 
 export const FormCollectionOptions = ({ control }: FormCollectionOptionsProps) => {
+  const t = useTranslations('WISH_FORM');
+  const tCollection = useTranslations('COLLECTION_ENTITY');
+
   const errorId = useId();
   const { data: collections = [], isLoading, isError, refetch } = useMyCollections();
   const {
@@ -21,19 +24,19 @@ export const FormCollectionOptions = ({ control }: FormCollectionOptionsProps) =
   } = useController({ name: 'collectionIds', control });
 
   const handleRetry = () => {
-    void refetch();
+    refetch();
   };
 
   if (isLoading) {
-    return <p role="status">Loading collections…</p>;
+    return <p role="status">{tCollection('LOADING')}</p>;
   }
 
   if (isError) {
-    return <RequestError message="Could not load collections." onRetry={handleRetry} />;
+    return <RequestError message={tCollection('ERROR_LOAD_ALL')} onRetry={handleRetry} />;
   }
 
   if (!collections.length) {
-    return <p>No collections yet.</p>;
+    return <p>{t('COLLECTIONS_EMPTY')}</p>;
   }
 
   return (

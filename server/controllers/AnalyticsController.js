@@ -1,4 +1,5 @@
 import { DEFAULT_CURRENCY, SUPPORTED_CURRENCIES } from '../constants/currencies.js';
+import { ApiErrorCode } from '../errors/api-error-code.js';
 import { HttpError } from '../errors/http-error.js';
 import User from '../models/User.js';
 import Wish from '../models/Wish.js';
@@ -42,7 +43,7 @@ export const getCurrentUserAnalytics = async (req, res) => {
   const user = await User.findById(req.userId);
 
   if (!user) {
-    throw new HttpError(404, 'Пользователь не найден');
+    throw new HttpError(404, 'Пользователь не найден', { code: ApiErrorCode.USER_NOT_FOUND });
   }
 
   const currency = SUPPORTED_CURRENCIES.includes(user.preferredCurrency) ? user.preferredCurrency : DEFAULT_CURRENCY;

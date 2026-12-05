@@ -1,6 +1,7 @@
 'use client';
 
 import { Eye, EyeOff, Lock } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ControllerProps, FieldValues } from 'react-hook-form';
 
@@ -13,7 +14,10 @@ type FormPasswordInputProps<T extends FieldValues> = Omit<ControllerProps<T>, 'r
 };
 
 export const FormPasswordInput = <T extends FieldValues>(props: FormPasswordInputProps<T>) => {
+  const t = useTranslations('COMMON');
   const [isVisible, setIsVisible] = useState(false);
+
+  const handleToggleVisibility = () => setIsVisible((current) => !current);
 
   return (
     <FormInput
@@ -26,10 +30,10 @@ export const FormPasswordInput = <T extends FieldValues>(props: FormPasswordInpu
       endContent={
         <button
           type="button"
-          aria-label={isVisible ? 'Hide password' : 'Show password'}
+          aria-label={isVisible ? t('BUTTON_HIDE_PASSWORD_ARIA_LABEL') : t('BUTTON_SHOW_PASSWORD_ARIA_LABEL')}
           aria-controls={props.id}
           className="-mr-2 grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-primary"
-          onClick={() => setIsVisible(!isVisible)}>
+          onClick={handleToggleVisibility}>
           {isVisible ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}
         </button>
       }

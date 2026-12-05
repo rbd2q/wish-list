@@ -1,0 +1,21 @@
+{
+  "SHARED_WISHLIST": {
+    "TITLE": "Shared wish list",
+    "LOADING": "Loading wish list…",
+    "UNAVAILABLE_TITLE": "This link is unavailable",
+    "UNAVAILABLE_DESCRIPTION": "Ask the list owner for a current link.",
+    "ERROR_LOAD": "Could not load this wish list.",
+    "EMPTY_TITLE": "No gifts to show yet",
+    "EMPTY_DESCRIPTION": "Check back for new wishes.",
+    "AUTHOR": "By <author>{name}</author>",
+    "RESERVATION_HELP": "You can cancel a reservation in the same browser you used to make it.",
+    "BUTTON_CHECKING": "Checking…",
+    "BUTTON_CANCEL_RESERVATION": "Cancel reservation",
+    "BUTTON_RESERVE": "I’ll gift this",
+    "RESERVED": "Already reserved",
+    "RESERVED_BY_YOU": "You’re gifting this",
+    "LINK_OPEN_STORE": "Open in store",
+    "ERROR_CANCEL_RESERVATION": "Could not confirm the cancellation request.",
+    "ERROR_RESERVE": "Could not confirm the reservation request."
+  }
+}

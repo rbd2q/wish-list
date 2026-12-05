@@ -1,4 +1,5 @@
 import { MAX_AVATAR_BYTES } from '../config/profile-upload.js';
+import { ApiErrorCode } from '../errors/api-error-code.js';
 import { HttpError } from '../errors/http-error.js';
 
 export const parseMultipartForm = async (req, formName) => {
@@ -21,10 +22,10 @@ export const parseMultipartForm = async (req, formName) => {
 
 export const validateProfilePhoto = (photo) => {
   if (!(photo instanceof File) || !photo.size) {
-    throw new HttpError(400, 'Choose a valid photo file.');
+    throw new HttpError(400, 'Choose a valid photo file.', { code: ApiErrorCode.INVALID_PHOTO });
   }
 
   if (photo.size > MAX_AVATAR_BYTES) {
-    throw new HttpError(413, 'Choose a photo up to 5 MB.');
+    throw new HttpError(413, 'Choose a photo up to 5 MB.', { code: ApiErrorCode.PHOTO_TOO_LARGE });
   }
 };

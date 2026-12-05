@@ -2,6 +2,7 @@ import config from 'config';
 import jwt from 'jsonwebtoken';
 
 import { ACCESS_COOKIE_NAME, ACCESS_TOKEN_AUDIENCE, ACCESS_TOKEN_ISSUER } from '../config/session.js';
+import { ApiErrorCode } from '../errors/api-error-code.js';
 import { HttpError } from '../errors/http-error.js';
 
 export const getAccessUserId = (req) => {
@@ -28,7 +29,7 @@ export const checkAuth = (req, res, next) => {
   const userId = getAccessUserId(req);
 
   // Do not clear cookies here: another tab may already have refreshed them.
-  if (!userId) throw new HttpError(401, 'Нет доступа');
+  if (!userId) throw new HttpError(401, 'Нет доступа', { code: ApiErrorCode.ACCESS_DENIED });
 
   req.userId = userId;
 

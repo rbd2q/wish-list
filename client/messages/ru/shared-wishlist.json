@@ -1,0 +1,21 @@
+{
+  "SHARED_WISHLIST": {
+    "TITLE": "Общий список желаний",
+    "LOADING": "Загрузка списка желаний…",
+    "UNAVAILABLE_TITLE": "Ссылка недоступна",
+    "UNAVAILABLE_DESCRIPTION": "Попросите владельца списка прислать актуальную ссылку.",
+    "ERROR_LOAD": "Не удалось загрузить список желаний.",
+    "EMPTY_TITLE": "Пока нет подарков",
+    "EMPTY_DESCRIPTION": "Загляните позже, чтобы увидеть новые желания.",
+    "AUTHOR": "Автор: <author>{name}</author>",
+    "RESERVATION_HELP": "Отменить бронь можно в том же браузере, в котором вы её оформили.",
+    "BUTTON_CHECKING": "Проверка…",
+    "BUTTON_CANCEL_RESERVATION": "Отменить бронь",
+    "BUTTON_RESERVE": "Я подарю",
+    "RESERVED": "Уже забронировано",
+    "RESERVED_BY_YOU": "Вы дарите этот подарок",
+    "LINK_OPEN_STORE": "Открыть в магазине",
+    "ERROR_CANCEL_RESERVATION": "Не удалось подтвердить отмену брони.",
+    "ERROR_RESERVE": "Не удалось подтвердить бронирование."
+  }
+}

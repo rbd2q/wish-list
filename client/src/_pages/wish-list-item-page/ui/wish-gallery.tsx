@@ -1,5 +1,6 @@
 import { Gift } from 'lucide-react';
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { WishGalleryControls } from './wish-gallery-controls';
@@ -10,6 +11,9 @@ interface WishGalleryProps {
 }
 
 export const WishGallery = ({ images, title }: WishGalleryProps) => {
+  const t = useTranslations('WISH_DETAILS');
+  const tWish = useTranslations('WISH');
+
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [failedImage, setFailedImage] = useState<string>();
   const activeIndex = Math.min(selectedIndex, Math.max(0, images.length - 1));
@@ -31,10 +35,10 @@ export const WishGallery = ({ images, title }: WishGalleryProps) => {
           {isImageUnavailable ? (
             <div
               role="img"
-              aria-label={`Image unavailable for ${title}`}
+              aria-label={t('IMAGE_UNAVAILABLE_ARIA_LABEL', { title })}
               className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-muted-foreground">
               <Gift size={40} aria-hidden="true" />
-              <span className="text-sm">Image unavailable</span>
+              <span className="text-sm">{tWish('IMAGE_UNAVAILABLE')}</span>
             </div>
           ) : (
             <Image

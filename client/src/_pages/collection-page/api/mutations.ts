@@ -1,13 +1,16 @@
 import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import { type Collection, COLLECTION_QUERY_KEYS } from '@/entities/collection';
 import { WISHLIST_QUERY_KEYS, type WishListItemType } from '@/entities/wish';
-import { getApiErrorMessage, useApi } from '@/shared/api';
+import { useApi, useApiErrorMessage } from '@/shared/api';
 import { showErrorToast, showSuccessToast } from '@/shared/lib/notifications';
 
 import { MembershipAction, SharingAction } from '../model';
 
 export const useChangeMembership = (collectionId: string) => {
+  const t = useTranslations('COLLECTION_DETAILS.MEMBERSHIP');
+  const getApiErrorMessage = useApiErrorMessage();
   const api = useApi();
   const queryClient = useQueryClient();
 
@@ -32,7 +35,7 @@ export const useChangeMembership = (collectionId: string) => {
       ]);
     },
     onError: (error) => {
-      showErrorToast(getApiErrorMessage(error, 'Could not update the collection. Try again.'));
+      showErrorToast(getApiErrorMessage(error, t('ERROR_UPDATE')));
     },
   });
 };
@@ -49,6 +52,8 @@ const updateSharingStatus = (queryClient: QueryClient, collectionId: string, isS
 };
 
 export const useChangeSharing = (collectionId: string) => {
+  const t = useTranslations('COLLECTION_DETAILS.SHARING');
+  const getApiErrorMessage = useApiErrorMessage();
   const api = useApi();
   const queryClient = useQueryClient();
 
@@ -64,10 +69,10 @@ export const useChangeSharing = (collectionId: string) => {
     },
     onSuccess: ({ isShared }) => {
       updateSharingStatus(queryClient, collectionId, isShared);
-      showSuccessToast(isShared ? 'Sharing enabled.' : 'Sharing disabled.');
+      showSuccessToast(isShared ? t('ENABLED') : t('DISABLED'));
     },
     onError: (error) => {
-      showErrorToast(getApiErrorMessage(error, 'Could not change sharing. Try again.'));
+      showErrorToast(getApiErrorMessage(error, t('ERROR_TOGGLE')));
     },
     onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey: COLLECTION_QUERY_KEYS.all });
@@ -76,6 +81,8 @@ export const useChangeSharing = (collectionId: string) => {
 };
 
 export const useReadSharingLink = (collectionId: string) => {
+  const t = useTranslations('COLLECTION_DETAILS.SHARING');
+  const getApiErrorMessage = useApiErrorMessage();
   const api = useApi();
   const queryClient = useQueryClient();
 
@@ -88,10 +95,10 @@ export const useReadSharingLink = (collectionId: string) => {
     onSuccess: (shareToken) => {
       updateSharingStatus(queryClient, collectionId, !!shareToken);
 
-      if (!shareToken) showErrorToast('Sharing is disabled for this collection.');
+      if (!shareToken) showErrorToast(t('ERROR_DISABLED'));
     },
     onError: (error) => {
-      showErrorToast(getApiErrorMessage(error, 'Could not check the sharing link. Try again.'));
+      showErrorToast(getApiErrorMessage(error, t('ERROR_CHECK')));
     },
   });
 };

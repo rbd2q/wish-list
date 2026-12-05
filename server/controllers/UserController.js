@@ -1,4 +1,5 @@
 import { DEFAULT_CURRENCY, SUPPORTED_CURRENCIES } from '../constants/currencies.js';
+import { ApiErrorCode } from '../errors/api-error-code.js';
 import { HttpError } from '../errors/http-error.js';
 import Collection from '../models/Collection.js';
 import User from '../models/User.js';
@@ -11,7 +12,7 @@ export const getCurrentUser = async (req, res) => {
   const user = await User.findById(req.userId);
 
   if (!user) {
-    throw new HttpError(404, 'Пользователь не найден');
+    throw new HttpError(404, 'Пользователь не найден', { code: ApiErrorCode.USER_NOT_FOUND });
   }
 
   return res.status(200).json(serializeUser(user));
@@ -23,7 +24,7 @@ export const updateCurrentUser = async (req, res) => {
   if (photo === undefined) {
     const user = await User.findByIdAndUpdate(req.userId, { $set: fields }, { returnDocument: 'after' });
 
-    if (!user) throw new HttpError(404, 'User not found.');
+    if (!user) throw new HttpError(404, 'User not found.', { code: ApiErrorCode.USER_NOT_FOUND });
 
     return res.json(serializeUser(user));
   }
@@ -34,14 +35,16 @@ export const updateCurrentUser = async (req, res) => {
       { $set: fields, $unset: { avatarUrl: 1, avatarPublicId: 1 } },
       { returnDocument: 'before' },
     );
-    if (!previousUser) throw new HttpError(404, 'User not found.');
+    if (!previousUser) throw new HttpError(404, 'User not found.', { code: ApiErrorCode.USER_NOT_FOUND });
 
     await deleteProfileAvatar(previousUser.avatarPublicId);
 
     return res.json({ ...serializeUser(previousUser), ...fields, avatarUrl: undefined });
   }
 
-  if (!(await User.exists({ _id: req.userId }))) throw new HttpError(404, 'User not found.');
+  if (!(await User.exists({ _id: req.userId }))) {
+    throw new HttpError(404, 'User not found.', { code: ApiErrorCode.USER_NOT_FOUND });
+  }
   
   const avatar = await uploadProfileAvatar(photo);
   let previousUser;
@@ -64,7 +67,7 @@ export const updateCurrentUser = async (req, res) => {
 
   if (!previousUser) {
     await deleteProfileAvatar(avatar.avatarPublicId);
-    throw new HttpError(404, 'User not found.');
+    throw new HttpError(404, 'User not found.', { code: ApiErrorCode.USER_NOT_FOUND });
   }
 
   await deleteProfileAvatar(previousUser.avatarPublicId);
@@ -76,7 +79,7 @@ export const getCurrentUserStats = async (req, res) => {
   const userCurrency = await User.findById(req.userId).select('preferredCurrency');
 
   if (!userCurrency) {
-    throw new HttpError(404, 'Пользователь не найден');
+    throw new HttpError(404, 'Пользователь не найден', { code: ApiErrorCode.USER_NOT_FOUND });
   }
 
   const currency = SUPPORTED_CURRENCIES.includes(userCurrency.preferredCurrency)

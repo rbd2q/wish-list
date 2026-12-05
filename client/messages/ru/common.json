@@ -1,0 +1,19 @@
+{
+  "COMMON": {
+    "INPUT_REQUIRED_ARIA_LABEL": "Обязательное поле",
+    "BUTTON_HIDE_PASSWORD_ARIA_LABEL": "Скрыть пароль",
+    "BUTTON_SHOW_PASSWORD_ARIA_LABEL": "Показать пароль",
+    "CALENDAR_ARIA_LABEL": "Выбрать дату",
+    "SELECT_PLACEHOLDER": "Выберите вариант",
+    "EMPTY_DESCRIPTION": "Здесь пока пусто",
+    "BUTTON_RETRY": "Повторить",
+    "NOTIFICATIONS_ARIA_LABEL": "Уведомления",
+    "BUTTON_CLOSE_NOTIFICATION_ARIA_LABEL": "Закрыть уведомление",
+    "ERROR_LOAD_PROFILE": "Не удалось загрузить профиль.",
+    "ERROR_LOAD_PROFILE_STATISTICS": "Не удалось загрузить статистику профиля.",
+    "ERROR_SIGN_OUT_FAILED": "Не удалось выйти из аккаунта. Попробуйте ещё раз.",
+    "PHONE_COUNTRY_ARIA_LABEL": "Страна номера телефона",
+    "PHONE_INTERNATIONAL_OPTION": "Международный",
+    "LANGUAGE_SWITCHER_ARIA_LABEL": "Язык интерфейса"
+  }
+}

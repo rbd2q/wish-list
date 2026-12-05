@@ -1,0 +1,19 @@
+{
+  "COMMON": {
+    "INPUT_REQUIRED_ARIA_LABEL": "This field is required",
+    "BUTTON_HIDE_PASSWORD_ARIA_LABEL": "Hide password",
+    "BUTTON_SHOW_PASSWORD_ARIA_LABEL": "Show password",
+    "CALENDAR_ARIA_LABEL": "Choose date",
+    "SELECT_PLACEHOLDER": "Select an option",
+    "EMPTY_DESCRIPTION": "It is empty so far :(",
+    "BUTTON_RETRY": "Try again",
+    "NOTIFICATIONS_ARIA_LABEL": "Notifications",
+    "BUTTON_CLOSE_NOTIFICATION_ARIA_LABEL": "Close notification",
+    "ERROR_LOAD_PROFILE": "Could not load your profile.",
+    "ERROR_LOAD_PROFILE_STATISTICS": "Could not load your profile statistics.",
+    "ERROR_SIGN_OUT_FAILED": "Unable to sign out. Please try again.",
+    "PHONE_COUNTRY_ARIA_LABEL": "Phone number country",
+    "PHONE_INTERNATIONAL_OPTION": "International",
+    "LANGUAGE_SWITCHER_ARIA_LABEL": "Interface language"
+  }
+}

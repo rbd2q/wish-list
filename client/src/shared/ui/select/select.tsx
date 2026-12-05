@@ -2,6 +2,7 @@
 
 import { ListBox, Select as HeroUISelect } from '@heroui/react';
 import clsx from 'clsx';
+import { useTranslations } from 'next-intl';
 import { type AriaAttributes, useMemo } from 'react';
 
 import styles from './select.module.scss';
@@ -29,7 +30,7 @@ export const Select = ({
   options,
   value = null,
   onChange,
-  placeholder = 'Select an option',
+  placeholder,
   isDisabled,
   isInvalid,
   fullWidth = true,
@@ -38,6 +39,7 @@ export const Select = ({
   className,
   ...ariaProps
 }: SelectProps): React.JSX.Element => {
+  const t = useTranslations('COMMON');
   const items = useMemo(
     () =>
       options.map((option) => (
@@ -54,7 +56,7 @@ export const Select = ({
       name={name}
       className={clsx(styles.select, fullWidth && 'w-full', className)}
       data-invalid={isInvalid ? 'true' : undefined}
-      placeholder={placeholder}
+      placeholder={placeholder ?? t('SELECT_PLACEHOLDER')}
       selectedKey={value ?? null}
       onSelectionChange={(key) => onChange?.(key != null ? String(key) : null)}
       isDisabled={isDisabled}

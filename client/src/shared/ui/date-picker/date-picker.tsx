@@ -4,6 +4,7 @@ import { Calendar, DateField, DatePicker as HeroUIDatePicker } from '@heroui/rea
 import type { CalendarDate } from '@internationalized/date';
 import { parseDate } from '@internationalized/date';
 import clsx from 'clsx';
+import { useTranslations } from 'next-intl';
 import { type AriaAttributes } from 'react';
 
 import styles from './date-picker.module.scss';
@@ -39,6 +40,8 @@ export function DatePicker({
   className,
   ...restProps
 }: DatePickerProps): React.JSX.Element {
+  const t = useTranslations('COMMON');
+
   const dateValue = toDateValue(value ?? null);
 
   return (
@@ -63,7 +66,7 @@ export function DatePicker({
         </DateField.Suffix>
       </DateField.Group>
       <HeroUIDatePicker.Popover>
-        <Calendar aria-label="Choose date">
+        <Calendar aria-label={t('CALENDAR_ARIA_LABEL')}>
           <Calendar.Header>
             <Calendar.YearPickerTrigger>
               <Calendar.YearPickerTriggerHeading />

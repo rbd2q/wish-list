@@ -1,10 +1,8 @@
 import type { UseFormReturn } from 'react-hook-form';
-import type { InferType } from 'yup';
 
 import type { ParsedWishListItem } from '../api';
-import { optionalUrl, wishSchema } from './schema';
+import { isValidWishUrl, type WishFormValues } from './schema';
 
-type WishFormValues = InferType<typeof wishSchema>;
 type WishFormMethods = Pick<UseFormReturn<WishFormValues>, 'getValues' | 'getFieldState' | 'setValue'>;
 
 export const applyParsedWish = (
@@ -32,7 +30,7 @@ export const applyParsedWish = (
     !getValues('photos').length &&
     !getFieldState('photos').isDirty &&
     data.imageUrl &&
-    optionalUrl.isValidSync(data.imageUrl)
+    isValidWishUrl(data.imageUrl)
   ) {
     setValue('photos', [{ id: data.imageUrl, src: data.imageUrl }]);
   }

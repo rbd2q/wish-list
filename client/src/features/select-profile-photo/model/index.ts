@@ -1,1 +1,1 @@
-export { getAvatarError, profilePhotoSchema } from './profile-photo';
+export { createProfilePhotoSchema, getAvatarError, type TranslateProfilePhoto } from './profile-photo';

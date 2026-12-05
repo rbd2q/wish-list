@@ -1,6 +1,7 @@
-import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 
 import type { WishCatalogItem } from '@/entities/wish';
+import { Link } from '@/i18n/navigation';
 import { navigationConfig } from '@/shared/config/navigation';
 import { type CurrencyEnum, formatPrice } from '@/shared/lib/currency';
 
@@ -12,9 +13,12 @@ interface IdeasCardProps {
 }
 
 export const IdeasCard = ({ item, preferredCurrency }: IdeasCardProps) => {
+  const t = useTranslations('WISH');
+  const locale = useLocale();
+
   const coverImageUrl = item.imageUrls[0];
   const currency = preferredCurrency ?? item.primaryCurrency;
-  const price = formatPrice(item.prices?.[currency], currency) ?? 'Price not specified';
+  const price = formatPrice(item.prices?.[currency], currency, locale) ?? t('PRICE_NOT_SPECIFIED');
 
   return (
     <article className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface">

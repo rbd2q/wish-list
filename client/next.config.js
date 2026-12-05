@@ -68,4 +68,8 @@ const nextConfig = {
   },
 };
 
-module.exports = nextConfig;
+module.exports = async () => {
+  const { default: createNextIntlPlugin } = await import('next-intl/plugin');
+
+  return createNextIntlPlugin()(nextConfig);
+};

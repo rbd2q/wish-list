@@ -1,4 +1,5 @@
 import { Modal, useOverlayState } from '@heroui/react';
+import { useTranslations } from 'next-intl';
 import type { ChangeEvent } from 'react';
 
 import type { WishListItemType } from '@/entities/wish';
@@ -16,6 +17,7 @@ interface AddExistingWishesProps {
 }
 
 export const AddExistingWishes = ({ items, collectionId, isDisabled }: AddExistingWishesProps) => {
+  const t = useTranslations('COLLECTION_DETAILS.MEMBERSHIP');
   const { isOpen, setOpen, close } = useOverlayState();
   const { search, setSearch, displayedItems, hasAvailableItems } = useExistingWishes(items, collectionId);
 
@@ -37,22 +39,20 @@ export const AddExistingWishes = ({ items, collectionId, isDisabled }: AddExisti
   return (
     <Modal isOpen={isOpen} onOpenChange={handleOpenChange}>
       <Button variant="secondary" isDisabled={isDisabled} className="min-h-8! rounded-lg! px-3! py-1! text-xs!">
-        Add existing wishes
+        {t('BUTTON_OPEN')}
       </Button>
       <Modal.Backdrop>
         <Modal.Container placement="center" className="w-[calc(100%_-_2.5rem)] max-w-xl">
           <Modal.Dialog className="max-h-[calc(100dvh-40px)] overflow-auto rounded-2xl p-5">
             <Modal.Header>
-              <Modal.Heading className="text-xl font-semibold">Add your wishes</Modal.Heading>
+              <Modal.Heading className="text-xl font-semibold">{t('TITLE')}</Modal.Heading>
             </Modal.Header>
             <Modal.Body>
-              <p className="mb-4 text-sm text-muted-foreground">
-                Wishes keep their other collections. Completed wishes can be added too.
-              </p>
+              <p className="mb-4 text-sm text-muted-foreground">{t('DESCRIPTION')}</p>
               <Input
                 type="search"
-                aria-label="Search existing wishes"
-                placeholder="Search wishes…"
+                aria-label={t('SEARCH_ARIA_LABEL')}
+                placeholder={t('SEARCH_PLACEHOLDER')}
                 value={search}
                 onChange={handleSearchChange}
               />
@@ -65,7 +65,7 @@ export const AddExistingWishes = ({ items, collectionId, isDisabled }: AddExisti
             </Modal.Body>
             <Modal.Footer>
               <Button variant="secondary" onPress={close}>
-                Done
+                {t('BUTTON_DONE')}
               </Button>
             </Modal.Footer>
           </Modal.Dialog>

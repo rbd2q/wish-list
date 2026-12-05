@@ -1,0 +1,15 @@
+{
+  "NAVIGATION": {
+    "SIDEBAR_ARIA_LABEL": "Боковая панель",
+    "MAIN_ARIA_LABEL": "Основная навигация",
+    "MOBILE_MENU_ARIA_LABEL": "Навигация",
+    "BUTTON_OPEN_MENU_ARIA_LABEL": "Открыть меню",
+    "BUTTON_CLOSE_MENU_ARIA_LABEL": "Закрыть меню",
+    "LINK_ADD_WISH": "Добавить желание",
+    "LINK_WISHLIST": "Мой список желаний",
+    "LINK_COLLECTIONS": "Коллекции",
+    "LINK_IDEAS": "Идеи",
+    "LINK_PROFILE": "Профиль",
+    "BUTTON_SIGN_OUT": "Выйти"
+  }
+}

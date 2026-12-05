@@ -1,8 +1,9 @@
 import clsx from 'clsx';
 import { Check, Pencil, RotateCcw, Trash2 } from 'lucide-react';
-import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 import type { WishListItemType } from '@/entities/wish';
+import { usePathname } from '@/i18n/navigation';
 import { navigationConfig } from '@/shared/config/navigation';
 import { Button } from '@/shared/ui/button';
 import { ButtonLink } from '@/shared/ui/button-link';
@@ -25,6 +26,8 @@ export const WishOwnerActions = ({
   variant = WishOwnerActionsVariant.DEFAULT,
   onDeleted,
 }: WishOwnerActionsProps) => {
+  const t = useTranslations('WISH');
+
   const pathname = usePathname();
   const { mutate: deleteWish, isPending: isDeleting } = useDeleteItem();
   const { mutate: completeWish, isPending: isCompleting } = useMarkAsCompleted();
@@ -32,8 +35,10 @@ export const WishOwnerActions = ({
 
   const isPending = isDeleting || isCompleting || isRestoring;
   const isCompact = variant === WishOwnerActionsVariant.COMPACT;
-  const completionLabel = wish.isCompleted ? 'Restore wish' : 'Mark as completed';
-  const completionAccessibleLabel = `${wish.isCompleted ? 'Restore' : 'Complete'} ${wish.title}`;
+  const completionLabel = t(wish.isCompleted ? 'BUTTON_RESTORE' : 'BUTTON_COMPLETE');
+  const completionAccessibleLabel = t(wish.isCompleted ? 'BUTTON_RESTORE_ARIA_LABEL' : 'BUTTON_COMPLETE_ARIA_LABEL', {
+    title: wish.title,
+  });
 
   const handleDelete = () => {
     deleteWish(wish.id, { onSuccess: onDeleted });
@@ -45,9 +50,9 @@ export const WishOwnerActions = ({
     <div className={clsx('flex', isCompact ? 'shrink-0 items-center gap-2' : 'flex-wrap gap-3')}>
       <ButtonLink
         href={navigationConfig.editWish(wish.id, pathname)}
-        aria-label={isCompact ? `Edit ${wish.title}` : undefined}>
+        aria-label={isCompact ? t('LINK_EDIT_ARIA_LABEL', { title: wish.title }) : undefined}>
         <Pencil size={18} aria-hidden="true" />
-        {isCompact ? null : 'Edit wish'}
+        {isCompact ? null : t('LINK_EDIT_WISH')}
       </ButtonLink>
       <Button
         variant="secondary"
@@ -65,14 +70,14 @@ export const WishOwnerActions = ({
         size={isCompact ? 'sm' : 'md'}
         isIconOnly={isCompact}
         isDisabled={isPending}
-        aria-label={isCompact ? `Delete ${wish.title}` : undefined}
+        aria-label={isCompact ? t('BUTTON_DELETE_ARIA_LABEL', { title: wish.title }) : undefined}
         onPress={handleDelete}>
         <Trash2 size={18} aria-hidden="true" />
-        {isCompact ? null : 'Delete'}
+        {isCompact ? null : t('BUTTON_DELETE')}
       </Button>
       {isPending ? (
         <span role="status" className="sr-only">
-          Saving…
+          {t('SAVING')}
         </span>
       ) : null}
     </div>

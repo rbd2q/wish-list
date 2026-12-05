@@ -1,10 +1,11 @@
 import { useMutation, type UseMutationResult, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
 import { COLLECTION_QUERY_KEYS } from '@/entities/collection';
 import { SESSION_QUERY_KEYS } from '@/entities/session';
 import { WISHLIST_QUERY_KEYS, WishListItemType } from '@/entities/wish';
-import { getApiErrorMessage, useApi } from '@/shared/api';
+import { useApi, useApiErrorMessage } from '@/shared/api';
 import { showErrorToast } from '@/shared/lib/notifications';
 
 import type { AddItemFormResource } from '../model';
@@ -12,6 +13,9 @@ import { resolvePhotoUrls } from './resolve-photo-urls';
 import type { ParsedWishListItem, SaveWishPayload } from './types';
 
 export const useSaveWish = (id?: string): UseMutationResult<WishListItemType, unknown, AddItemFormResource> => {
+  const t = useTranslations('WISH_FORM');
+  const getApiErrorMessage = useApiErrorMessage();
+
   const api = useApi();
   const queryClient = useQueryClient();
   const uploadedImages = useRef(new WeakMap<File, string>());
@@ -40,12 +44,14 @@ export const useSaveWish = (id?: string): UseMutationResult<WishListItemType, un
       ]);
     },
     onError: (error) => {
-      showErrorToast(getApiErrorMessage(error, 'Could not save the wish. Try again.'));
+      showErrorToast(getApiErrorMessage(error, t('SAVE_FAILED')));
     },
   });
 };
 
 export const useParseLink = (): UseMutationResult<ParsedWishListItem, unknown, string> => {
+  const t = useTranslations('WISH_FORM');
+  const getApiErrorMessage = useApiErrorMessage();
   const api = useApi();
 
   return useMutation({
@@ -55,7 +61,7 @@ export const useParseLink = (): UseMutationResult<ParsedWishListItem, unknown, s
       return data;
     },
     onError: (error) => {
-      showErrorToast(getApiErrorMessage(error, 'Could not parse the product link. Try again.'));
+      showErrorToast(getApiErrorMessage(error, t('PARSE_FAILED')));
     },
   });
 };

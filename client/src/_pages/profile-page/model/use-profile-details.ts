@@ -1,8 +1,11 @@
+import { useLocale } from 'next-intl';
+
 import { useCurrentUser, useCurrentUserStats } from '@/entities/session';
 import { useRecentWishes } from '@/entities/wish';
 import { formatPrice } from '@/shared/lib/currency';
 
 export const useProfileDetails = () => {
+  const locale = useLocale();
   const { data: user, isLoading: isUserLoading, isError: isUserError, refetch: refetchUser } = useCurrentUser();
   const {
     data: stats,
@@ -17,7 +20,7 @@ export const useProfileDetails = () => {
     refetch: refetchWishes,
   } = useRecentWishes();
 
-  const total = stats ? formatPrice(stats.totalPrice, stats.currency) : undefined;
+  const total = stats ? formatPrice(stats.totalPrice, stats.currency, locale) : undefined;
   const isLoading = isUserLoading || isStatsLoading || isWishesLoading;
   const isError = isUserError || isStatsError || isWishesError;
 

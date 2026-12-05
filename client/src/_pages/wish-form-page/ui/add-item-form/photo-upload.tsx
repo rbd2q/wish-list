@@ -1,5 +1,8 @@
 import { Upload } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { ChangeEvent } from 'react';
+
+import { WISH_FORM_CONFIG } from '../../config';
 
 interface PhotoUploadProps {
   isDisabled: boolean;
@@ -7,6 +10,8 @@ interface PhotoUploadProps {
 }
 
 export const PhotoUpload = ({ isDisabled, onAdd }: PhotoUploadProps) => {
+  const t = useTranslations('WISH_FORM.PHOTOS');
+
   const handleFiles = (event: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files ?? []);
     event.target.value = '';
@@ -23,15 +28,15 @@ export const PhotoUpload = ({ isDisabled, onAdd }: PhotoUploadProps) => {
         accept="image/jpeg,image/png,image/webp,image/avif"
         onChange={handleFiles}
         className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-        aria-label="Choose photos"
+        aria-label={t('BUTTON_CHOOSE')}
         aria-describedby="photos-hint"
       />
       <Upload size={24} className="text-primary" aria-hidden="true" />
       <span className="rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground">
-        Choose photos
+        {t('BUTTON_CHOOSE')}
       </span>
       <span id="photos-hint" className="text-xs text-muted-foreground">
-        JPEG, PNG, WebP or AVIF · Up to 10 MiB each
+        {t('UPLOAD_HINT', { maxSize: WISH_FORM_CONFIG.photoMaxSizeMib })}
       </span>
     </label>
   );

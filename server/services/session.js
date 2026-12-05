@@ -14,6 +14,7 @@ import {
   REFRESH_DURATION_MS,
   REFRESH_ROTATION_GRACE_MS,
 } from '../config/session.js';
+import { ApiErrorCode } from '../errors/api-error-code.js';
 import { HttpError } from '../errors/http-error.js';
 import Session from '../models/Session.js';
 import User from '../models/User.js';
@@ -92,7 +93,7 @@ export const clearSessionCookie = (res) => {
 const rejectRefresh = (res) => {
   clearSessionCookie(res);
 
-  throw new HttpError(401, 'Session expired. Please sign in again.');
+  throw new HttpError(401, 'Session expired. Please sign in again.', { code: ApiErrorCode.SESSION_EXPIRED });
 };
 
 export const refreshSession = async (req, res) => {

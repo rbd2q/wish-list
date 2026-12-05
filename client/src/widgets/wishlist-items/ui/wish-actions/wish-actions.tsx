@@ -1,4 +1,5 @@
 import { ExternalLink } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { Fragment } from 'react';
 
 import type { WishListItemType } from '@/entities/wish';
@@ -11,18 +12,16 @@ interface WishActionsProps {
 }
 
 export const WishActions = ({ item }: WishActionsProps) => {
+  const t = useTranslations('WISH');
+
   const storeUrl = getStoreUrl(item.url);
 
   return (
     <Fragment>
       {storeUrl ? (
-        <ButtonLink
-          href={storeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="min-w-0 flex-1 whitespace-nowrap">
+        <ButtonLink href={storeUrl} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1">
           <ExternalLink size={16} aria-hidden="true" />
-          Visit store
+          {t('LINK_VISIT_STORE')}
         </ButtonLink>
       ) : null}
       <WishOwnerActions wish={item} variant={WishOwnerActionsVariant.COMPACT} />

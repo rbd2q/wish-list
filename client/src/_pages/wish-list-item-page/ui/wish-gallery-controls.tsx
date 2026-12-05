@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { ChevronLeft, ChevronRight, ImageOff } from 'lucide-react';
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import type { MouseEvent, SyntheticEvent } from 'react';
 
 interface WishGalleryControlsProps {
@@ -18,6 +19,8 @@ export const WishGalleryControls = ({
   onPrevious,
   onNext,
 }: WishGalleryControlsProps) => {
+  const t = useTranslations('WISH_DETAILS');
+
   const handleSelect = (event: MouseEvent<HTMLButtonElement>) => {
     onSelect(Number(event.currentTarget.value));
   };
@@ -36,7 +39,7 @@ export const WishGalleryControls = ({
               type="button"
               value={index}
               onClick={handleSelect}
-              aria-label={`Show photo ${index + 1}`}
+              aria-label={t('BUTTON_SHOW_PHOTO_ARIA_LABEL', { number: index + 1 })}
               aria-pressed={index === activeIndex}
               className={clsx('relative rounded-lg border-2 p-1', {
                 'border-primary': index === activeIndex,
@@ -60,17 +63,17 @@ export const WishGalleryControls = ({
         <button
           type="button"
           onClick={onPrevious}
-          aria-label="Previous photo"
+          aria-label={t('BUTTON_PREVIOUS_PHOTO_ARIA_LABEL')}
           className="min-h-11 min-w-11 rounded-lg border border-border p-3">
           <ChevronLeft size={18} aria-hidden="true" />
         </button>
         <span role="status" className="text-sm">
-          {activeIndex + 1} / {images.length}
+          {t('PHOTO_POSITION', { current: activeIndex + 1, total: images.length })}
         </span>
         <button
           type="button"
           onClick={onNext}
-          aria-label="Next photo"
+          aria-label={t('BUTTON_NEXT_PHOTO_ARIA_LABEL')}
           className="min-h-11 min-w-11 rounded-lg border border-border p-3">
           <ChevronRight size={18} aria-hidden="true" />
         </button>

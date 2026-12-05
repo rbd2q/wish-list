@@ -1,0 +1,26 @@
+{
+  "API_ERRORS": {
+    "INCORRECT_CREDENTIALS": "Неверная электронная почта или пароль.",
+    "EMAIL_ALREADY_TAKEN": "Эта электронная почта уже используется.",
+    "SESSION_EXPIRED": "Срок действия сеанса истёк. Войдите снова.",
+    "ACCESS_DENIED": "У вас нет доступа.",
+    "WISH_NOT_FOUND": "Желание не найдено.",
+    "WISH_UNAVAILABLE": "Это желание больше недоступно.",
+    "COLLECTION_NOT_FOUND": "Коллекция не найдена.",
+    "USER_NOT_FOUND": "Пользователь не найден.",
+    "LIST_UNAVAILABLE": "Этот список желаний недоступен.",
+    "OWNER_CANNOT_RESERVE": "Владелец списка не может бронировать подарки.",
+    "RESERVATION_SETUP_REQUIRED": "Настройте бронирование в этом браузере.",
+    "ALREADY_RESERVED": "Кто-то уже забронировал этот подарок.",
+    "RESERVED_IN_ANOTHER_BROWSER": "Этот подарок забронирован в другом браузере.",
+    "INVALID_PHOTO": "Выберите подходящий файл фотографии.",
+    "PHOTO_TOO_LARGE": "Выберите фото размером до 5 МБ.",
+    "UNSUPPORTED_PHOTO": "Выберите фото в формате JPEG, PNG, WebP или AVIF.",
+    "PHOTO_UPLOADS_UNAVAILABLE": "Загрузка фотографий недоступна.",
+    "PHOTO_UPLOAD_FAILED": "Не удалось загрузить фото. Попробуйте ещё раз.",
+    "REUPLOAD_IMAGE": "Загрузите изображение ещё раз.",
+    "REQUEST_TOO_LARGE": "Данные запроса слишком большие.",
+    "PRODUCT_WEBSITE_UNAVAILABLE": "Не удалось загрузить данные с сайта товара.",
+    "PRODUCT_DATA_UNAVAILABLE": "Не удалось получить данные о товаре с этой страницы."
+  }
+}

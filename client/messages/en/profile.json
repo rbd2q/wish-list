@@ -1,0 +1,40 @@
+{
+  "PROFILE": {
+    "TITLE": "Profile",
+    "LOADING": "Loading profile…",
+    "LINK_EDIT_PROFILE": "Edit profile",
+    "WISH_COUNT_LABEL": "Wishlist items",
+    "COLLECTION_COUNT_LABEL": "Collections",
+    "TOTAL_VALUE_LABEL": "Total value",
+    "RECENT_TITLE": "Recent items",
+    "LINK_VIEW_ALL_WISHES": "View all",
+    "EMPTY_TITLE": "Your wishlist starts here",
+    "EMPTY_DESCRIPTION": "Add your first wish and find your latest items here.",
+    "LINK_ADD_WISH": "Add item",
+    "EDIT": {
+      "TITLE": "Edit profile",
+      "LINK_BACK": "Back to profile",
+      "PHOTO_LABEL": "Profile photo",
+      "PERSONAL_INFORMATION_TITLE": "Personal information",
+      "NAME_LABEL": "Display name",
+      "CURRENCY_LABEL": "Default currency",
+      "CURRENCY_DESCRIPTION": "Used for new wishes and your profile total.",
+      "BUTTON_CANCEL": "Cancel",
+      "BUTTON_SAVE": "Save changes",
+      "NAME_REQUIRED": "Enter your display name.",
+      "NAME_TOO_LONG": "Use up to {max} characters.",
+      "CURRENCY_REQUIRED": "Choose a currency.",
+      "SUCCESS": "Profile updated.",
+      "ERROR_SAVE_FAILED": "Could not save your profile. Try again."
+    }
+  },
+  "PROFILE_PHOTO": {
+    "INPUT_CHOOSE_PHOTO_ARIA_LABEL": "Choose profile photo",
+    "FORMATS_AND_LIMIT": "JPEG, PNG, WebP or AVIF · Max {max} MB",
+    "BUTTON_CHANGE_FILE": "Change file",
+    "BUTTON_CHOOSE_FILE": "Choose file",
+    "BUTTON_REMOVE_PHOTO_ARIA_LABEL": "Remove photo",
+    "ERROR_FORMAT": "Choose a JPEG, PNG, WebP or AVIF photo.",
+    "ERROR_TOO_LARGE": "Choose a photo up to {max} MB."
+  }
+}

@@ -1,6 +1,7 @@
 import sharp from 'sharp';
 import { v2 as cloudinary } from 'cloudinary';
 
+import { ApiErrorCode } from '../errors/api-error-code.js';
 import { HttpError } from '../errors/http-error.js';
 import WishImage from '../models/WishImage.js';
 import { getCloudinaryConfig, uploadBufferToCloudinary } from './cloudinary/index.js';
@@ -20,10 +21,12 @@ export const uploadWishImage = async (userId, buffer) => {
     }
     webp = await image.rotate().webp().toBuffer();
   } catch {
-    throw new HttpError(400, 'Use a valid JPEG, PNG, WebP or AVIF image');
+    throw new HttpError(400, 'Use a valid JPEG, PNG, WebP or AVIF image', { code: ApiErrorCode.UNSUPPORTED_PHOTO });
   }
   const { cloudName, apiKey, apiSecret } = getCloudinaryConfig();
-  if (!cloudName || !apiKey || !apiSecret) throw new HttpError(503, 'Image uploads are unavailable');
+  if (!cloudName || !apiKey || !apiSecret) {
+    throw new HttpError(503, 'Image uploads are unavailable', { code: ApiErrorCode.PHOTO_UPLOADS_UNAVAILABLE });
+  }
 
   const result = await uploadBufferToCloudinary(webp);
   try {
@@ -43,12 +46,14 @@ export const claimWishImage = async (userId, imageUrl, session) => {
     const { cloudName } = getCloudinaryConfig();
     const url = new URL(imageUrl);
     if (url.hostname === 'res.cloudinary.com' && url.pathname.startsWith('/' + cloudName + '/')) {
-      throw new HttpError(400, 'Unknown image upload; upload it again');
+      throw new HttpError(400, 'Unknown image upload; upload it again', { code: ApiErrorCode.REUPLOAD_IMAGE });
     }
 
     return;
   }
-  if (image.deleting) throw new HttpError(400, 'Image upload expired; upload it again');
+  if (image.deleting) {
+    throw new HttpError(400, 'Image upload expired; upload it again', { code: ApiErrorCode.REUPLOAD_IMAGE });
+  }
   if (image.userId.toString() !== userId) throw new HttpError(403, 'This image belongs to another user');
   // A write also serializes claiming against pending-image cleanup.
   await WishImage.updateOne({ _id: image._id }, { $set: { claimed: true }, $inc: { __v: 1 } }, { session });

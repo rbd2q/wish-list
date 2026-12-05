@@ -1,16 +1,20 @@
 'use client';
 
 import { Lightbulb, LogIn, Search } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { type ChangeEvent, useContext, useState } from 'react';
 
 import { AuthContext } from '@/entities/session';
 import { navigationConfig } from '@/shared/config/navigation';
 import { ButtonLink } from '@/shared/ui/button-link';
 import { Input } from '@/shared/ui/input';
+import { LanguageSwitcher } from '@/shared/ui/language-switcher';
 
 import { IdeasContent } from './ui';
 
 export const IdeasPage = () => {
+  const t = useTranslations('IDEAS');
+
   const { isAuthenticated } = useContext(AuthContext);
   const [search, setSearch] = useState('');
 
@@ -32,22 +36,25 @@ export const IdeasPage = () => {
                 <Lightbulb size={21} aria-hidden="true" />
               </span>
               <div>
-                <h1 className="text-2xl font-semibold md:text-3xl">Ideas &amp; Inspiration</h1>
-                <p className="mt-1 text-sm text-muted-foreground">Browse what others are wishing for</p>
+                <h1 className="text-2xl font-semibold md:text-3xl">{t('TITLE')}</h1>
+                <p className="mt-1 text-sm text-muted-foreground">{t('DESCRIPTION')}</p>
               </div>
             </div>
             {!isAuthenticated ? (
-              <ButtonLink href={navigationConfig.auth}>
-                <LogIn size={18} aria-hidden="true" />
-                Sign in
-              </ButtonLink>
+              <div className="flex items-center gap-2">
+                <LanguageSwitcher />
+                <ButtonLink href={navigationConfig.auth}>
+                  <LogIn size={18} aria-hidden="true" />
+                  {t('LINK_SIGN_IN')}
+                </ButtonLink>
+              </div>
             ) : null}
           </div>
           <div className="max-w-xl">
             <Input
               type="search"
-              aria-label="Search public wishes by title"
-              placeholder="Search for inspiration…"
+              aria-label={t('SEARCH_ARIA_LABEL')}
+              placeholder={t('SEARCH_PLACEHOLDER')}
               value={search}
               onChange={handleSearchChange}
               startContent={<Search size={18} aria-hidden="true" />}

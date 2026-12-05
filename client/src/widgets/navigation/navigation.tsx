@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Fragment, useContext } from 'react';
 
 import { AuthContext } from '@/entities/session';
@@ -9,6 +10,7 @@ import styles from './navigation.module.scss';
 import { MobileNavigation, NavigationMenu } from './ui';
 
 export const Navigation = () => {
+  const t = useTranslations('NAVIGATION');
   const { logout } = useContext(AuthContext);
 
   const handleLogout = () => {
@@ -17,7 +19,7 @@ export const Navigation = () => {
 
   return (
     <Fragment>
-      <aside className={styles.sidebar} aria-label="Sidebar">
+      <aside className={styles.sidebar} aria-label={t('SIDEBAR_ARIA_LABEL')}>
         <div className={styles.header_brand}>
           <Brand />
         </div>

@@ -1,56 +1,87 @@
+import type { useTranslations } from 'next-intl';
 import * as yup from 'yup';
 
 import { WishPriority } from '@/entities/wish';
 import { CurrencyEnum } from '@/shared/lib/currency';
 
-export const optionalUrl = yup
-  .string()
-  .trim()
-  .default('')
-  .max(4096, 'URL is too long')
-  .test('http-url', 'Enter a valid HTTP or HTTPS URL', (value) => {
-    if (!value) return true;
-    try {
-      const url = new URL(value);
+import { WISH_FORM_CONFIG } from '../config';
 
-      return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password;
-    } catch {
-      return false;
-    }
+type TranslateWishValidation = ReturnType<typeof useTranslations<'WISH_FORM.VALIDATION'>>;
+
+export const isValidWishUrl = (value: string): boolean => {
+  const trimmedValue = value.trim();
+
+  if (!trimmedValue || trimmedValue.length > WISH_FORM_CONFIG.urlMaxLength) return false;
+
+  try {
+    const url = new URL(trimmedValue);
+
+    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+};
+
+export const createWishSchema = (t: TranslateWishValidation) =>
+  yup.object({
+    priority: yup
+      .mixed<WishPriority>()
+      .oneOf(Object.values(WishPriority), t('PRIORITY_REQUIRED'))
+      .required(t('PRIORITY_REQUIRED')),
+    title: yup
+      .string()
+      .trim()
+      .max(WISH_FORM_CONFIG.titleMaxLength, t('TITLE_TOO_LONG', { limit: WISH_FORM_CONFIG.titleMaxLength }))
+      .required(t('TITLE_REQUIRED')),
+    price: yup
+      .string()
+      .trim()
+      .transform((value: string) => value.replace(',', '.'))
+      .default('')
+      .test(
+        'price',
+        t('PRICE_INVALID'),
+        (value) => !value || (/^\d+(\.\d+)?$/.test(value) && Number.isFinite(Number(value))),
+      ),
+    primaryCurrency: yup
+      .mixed<CurrencyEnum>()
+      .oneOf(Object.values(CurrencyEnum), t('CURRENCY_REQUIRED'))
+      .required(t('CURRENCY_REQUIRED')),
+    url: yup
+      .string()
+      .trim()
+      .default('')
+      .max(WISH_FORM_CONFIG.urlMaxLength, t('URL_TOO_LONG'))
+      .test('http-url', t('URL_INVALID'), (value) => !value || isValidWishUrl(value)),
+    photos: yup
+      .array()
+      .of(
+        yup.object({
+          id: yup.string().required(t('PHOTO_INVALID')),
+          src: yup
+            .string()
+            .required(t('PHOTO_INVALID'))
+            .test('photo-url', t('PHOTO_INVALID'), (value, context) => {
+              return context.parent.file instanceof File || isValidWishUrl(value);
+            }),
+          file: yup.mixed<File>().optional(),
+        }),
+      )
+      .max(WISH_FORM_CONFIG.photosMaxCount, t('PHOTOS_LIMIT', { limit: WISH_FORM_CONFIG.photosMaxCount }))
+      .required(t('PHOTO_INVALID')),
+    description: yup
+      .string()
+      .trim()
+      .max(
+        WISH_FORM_CONFIG.descriptionMaxLength,
+        t('DESCRIPTION_TOO_LONG', { limit: WISH_FORM_CONFIG.descriptionMaxLength }),
+      )
+      .default(''),
+    isHidden: yup.boolean().required(t('CHOOSE_VISIBILITY')),
+    collectionIds: yup
+      .array()
+      .of(yup.string().required(t('COLLECTIONS_INVALID')))
+      .required(t('COLLECTIONS_INVALID')),
   });
 
-export const wishSchema = yup.object({
-  priority: yup.mixed<WishPriority>().oneOf(Object.values(WishPriority)).required('Choose a priority'),
-  title: yup.string().trim().max(500, 'Use up to 500 characters').required('Enter a title'),
-  price: yup
-    .string()
-    .trim()
-    .transform((value: string) => value.replace(',', '.'))
-    .default('')
-    .test(
-      'price',
-      'Enter a finite non-negative price',
-      (value) => !value || (/^\d+(\.\d+)?$/.test(value) && Number.isFinite(Number(value))),
-    ),
-  primaryCurrency: yup.mixed<CurrencyEnum>().oneOf(Object.values(CurrencyEnum)).required('Choose a currency'),
-  url: optionalUrl,
-  photos: yup
-    .array()
-    .of(
-      yup.object({
-        id: yup.string().required(),
-        src: yup
-          .string()
-          .required()
-          .test('photo-url', 'Enter a valid image URL', (value, context) => {
-            return context.parent.file instanceof File || optionalUrl.isValidSync(value);
-          }),
-        file: yup.mixed<File>().optional(),
-      }),
-    )
-    .max(5, 'You can add up to 5 photos')
-    .required(),
-  description: yup.string().trim().max(10000, 'Use up to 10000 characters').default(''),
-  isHidden: yup.boolean().required(),
-  collectionIds: yup.array().of(yup.string().required()).required(),
-});
+export type WishFormValues = yup.InferType<ReturnType<typeof createWishSchema>>;

@@ -1,7 +1,8 @@
 import clsx from 'clsx';
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 
 import { COLLECTION_COLOR_CLASSES, useMyCollections } from '@/entities/collection';
+import { Link } from '@/i18n/navigation';
 import { navigationConfig } from '@/shared/config/navigation';
 import { RequestError } from '@/shared/ui/request-error';
 
@@ -10,21 +11,24 @@ interface WishCollectionsProps {
 }
 
 export const WishCollections = ({ collectionIds }: WishCollectionsProps) => {
+  const t = useTranslations('WISH_DETAILS');
+  const tCollection = useTranslations('COLLECTION_ENTITY');
+
   const { data: collections = [], isLoading, isError, refetch } = useMyCollections();
 
   if (!collectionIds.length) return null;
 
-  if (isLoading) return <p role="status">Loading collections…</p>;
+  if (isLoading) return <p role="status">{tCollection('LOADING')}</p>;
 
-  if (isError) return <RequestError message="Could not load wish collections." onRetry={refetch} />;
+  if (isError) return <RequestError message={t('COLLECTIONS_LOAD_FAILED')} onRetry={refetch} />;
 
   const selectedCollections = collections.filter((collection) => collectionIds.includes(collection.id));
 
   if (!selectedCollections.length) return null;
 
   return (
-    <section aria-label="Wish collections">
-      <h2 className="mb-2 font-medium">Collections</h2>
+    <section aria-label={t('COLLECTIONS_ARIA_LABEL')}>
+      <h2 className="mb-2 font-medium">{t('COLLECTIONS_TITLE')}</h2>
       <div className="flex flex-wrap gap-2">
         {selectedCollections.map((collection) => (
           <Link

@@ -1,6 +1,7 @@
 import clsx from 'clsx';
-import Link from 'next/link';
 import { ComponentProps } from 'react';
+
+import { Link } from '@/i18n/navigation';
 
 import styles from '../button/button.module.scss';
 

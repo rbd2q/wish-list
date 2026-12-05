@@ -1,15 +1,17 @@
 import { Plus, ShoppingBag } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useContext } from 'react';
 
 import { AuthContext } from '@/entities/session';
 import { PricesBlock, type WishCatalogItem, type WishListItemType } from '@/entities/wish';
 import { AddToWishlistButton } from '@/features/add-to-wishlist';
 import { WishOwnerActions } from '@/features/manage-wish';
+import { useRouter } from '@/i18n/navigation';
 import { navigationConfig } from '@/shared/config/navigation';
 import type { CurrencyEnum } from '@/shared/lib/currency';
 import { getStoreUrl } from '@/shared/lib/url';
 import { ButtonLink } from '@/shared/ui/button-link';
+import { LanguageSwitcher } from '@/shared/ui/language-switcher';
 
 import { WishAddedDate } from './wish-added-date';
 import { WishCollections } from './wish-collections';
@@ -23,6 +25,9 @@ interface WishDetailsProps {
 }
 
 export const WishDetails = ({ wish, preferredCurrency }: WishDetailsProps) => {
+  const t = useTranslations('WISH_DETAILS');
+  const tWish = useTranslations('WISH');
+
   const { replace } = useRouter();
   const { userId, isAuthenticated } = useContext(AuthContext);
 
@@ -50,8 +55,8 @@ export const WishDetails = ({ wish, preferredCurrency }: WishDetailsProps) => {
           {sourceUrl ? (
             <ButtonLink href={sourceUrl} target="_blank" rel="noopener noreferrer" className="w-full">
               <ShoppingBag size={18} aria-hidden="true" />
-              Visit store
-              <span className="sr-only"> (opens in a new tab)</span>
+              {tWish('LINK_VISIT_STORE')}
+              <span className="sr-only"> {t('LINK_NEW_TAB_HINT')}</span>
             </ButtonLink>
           ) : null}
           {isOwner ? (
@@ -59,10 +64,13 @@ export const WishDetails = ({ wish, preferredCurrency }: WishDetailsProps) => {
           ) : isAuthenticated ? (
             <AddToWishlistButton wish={wish} />
           ) : (
-            <ButtonLink href={navigationConfig.authForWish(wish.id)} className="w-full">
-              <Plus size={18} aria-hidden="true" />
-              Sign in to add to your wishlist
-            </ButtonLink>
+            <div className="flex flex-wrap items-center gap-2">
+              <ButtonLink href={navigationConfig.authForWish(wish.id)} className="min-w-0 grow basis-52">
+                <Plus size={18} aria-hidden="true" />
+                {t('LINK_SIGN_IN_TO_ADD')}
+              </ButtonLink>
+              <LanguageSwitcher className="ml-auto" />
+            </div>
           )}
         </div>
       </div>

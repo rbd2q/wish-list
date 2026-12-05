@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Fragment, useMemo } from 'react';
 
 import { useCurrentUser } from '@/entities/session';
@@ -15,6 +16,8 @@ interface IdeasContentProps {
 }
 
 export const IdeasContent = ({ search, onClearSearch }: IdeasContentProps) => {
+  const t = useTranslations('IDEAS');
+
   const { data, isLoading, isError, refetch } = useGetIdeas();
   const { data: user } = useCurrentUser();
 
@@ -34,7 +37,7 @@ export const IdeasContent = ({ search, onClearSearch }: IdeasContentProps) => {
   }
 
   if (isError) {
-    return <RequestError message="Could not load ideas." onRetry={handleRetry} />;
+    return <RequestError message={t('LOAD_FAILED')} onRetry={handleRetry} />;
   }
 
   if (!data?.length) {
@@ -48,7 +51,7 @@ export const IdeasContent = ({ search, onClearSearch }: IdeasContentProps) => {
   return (
     <Fragment>
       <p role="status" className="sr-only">
-        {items.length} {items.length === 1 ? 'wish' : 'wishes'} found
+        {t('RESULT_COUNT', { count: items.length })}
       </p>
       <IdeasGrid items={items} preferredCurrency={preferredCurrency} />
     </Fragment>

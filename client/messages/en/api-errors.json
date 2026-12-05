@@ -1,0 +1,26 @@
+{
+  "API_ERRORS": {
+    "INCORRECT_CREDENTIALS": "Incorrect e-mail or password.",
+    "EMAIL_ALREADY_TAKEN": "This e-mail is already in use.",
+    "SESSION_EXPIRED": "Session expired. Please sign in again.",
+    "ACCESS_DENIED": "You do not have access.",
+    "WISH_NOT_FOUND": "This wish could not be found.",
+    "WISH_UNAVAILABLE": "This wish is no longer available.",
+    "COLLECTION_NOT_FOUND": "This collection could not be found.",
+    "USER_NOT_FOUND": "This user could not be found.",
+    "LIST_UNAVAILABLE": "This wish list is unavailable.",
+    "OWNER_CANNOT_RESERVE": "The list owner cannot reserve gifts.",
+    "RESERVATION_SETUP_REQUIRED": "Set up this browser to reserve gifts.",
+    "ALREADY_RESERVED": "Someone else already reserved this gift.",
+    "RESERVED_IN_ANOTHER_BROWSER": "This gift was reserved in another browser.",
+    "INVALID_PHOTO": "Choose a valid photo file.",
+    "PHOTO_TOO_LARGE": "Choose a photo up to 5 MB.",
+    "UNSUPPORTED_PHOTO": "Choose a valid JPEG, PNG, WebP or AVIF photo.",
+    "PHOTO_UPLOADS_UNAVAILABLE": "Photo uploads are unavailable.",
+    "PHOTO_UPLOAD_FAILED": "Could not upload your photo. Try again.",
+    "REUPLOAD_IMAGE": "Upload the image again.",
+    "REQUEST_TOO_LARGE": "The request is too large.",
+    "PRODUCT_WEBSITE_UNAVAILABLE": "Could not load data from the product website.",
+    "PRODUCT_DATA_UNAVAILABLE": "Could not read product details from this page."
+  }
+}

@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { RequestError } from '@/shared/ui/request-error';
 import { WishlistItems, WishlistItemsSkeleton } from '@/widgets/wishlist-items';
 
@@ -7,10 +9,11 @@ import { useProfileDetails } from './model';
 import { ProfileEmpty, ProfileHeader, ProfileHeaderSkeleton, ProfileRecentHeader } from './ui';
 
 export const ProfilePage = () => {
+  const t = useTranslations('COMMON');
   const { user, stats, recentWishes, total, isLoading, isError, handleRetry } = useProfileDetails();
 
   if (!isLoading && (isError || !user || !stats)) {
-    return <RequestError message="Could not load your profile." onRetry={handleRetry} />;
+    return <RequestError message={t('ERROR_LOAD_PROFILE')} onRetry={handleRetry} />;
   }
 
   return (

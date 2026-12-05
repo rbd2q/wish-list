@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
-import { getApiErrorMessage, useApi } from '@/shared/api';
+import { useApi, useApiErrorMessage } from '@/shared/api';
 
 import { ReservationAction } from '../model';
 import { getSharedWishlistEndpoint } from './endpoint';
@@ -8,6 +9,8 @@ import { prepareGuestWithLock } from './guest-cookie-lock';
 import { SHARED_WISHLIST_QUERY_KEYS } from './query-keys';
 
 export const useChangeReservation = (token: string, wishId: string) => {
+  const t = useTranslations('SHARED_WISHLIST');
+  const getApiErrorMessage = useApiErrorMessage();
   const api = useApi();
   const queryClient = useQueryClient();
 
@@ -31,10 +34,7 @@ export const useChangeReservation = (token: string, wishId: string) => {
     },
   });
 
-  const failureMessage =
-    variables === ReservationAction.CANCEL
-      ? 'Could not confirm the cancellation request.'
-      : 'Could not confirm the reservation request.';
+  const failureMessage = variables === ReservationAction.CANCEL ? t('ERROR_CANCEL_RESERVATION') : t('ERROR_RESERVE');
   const errorMessage = error ? getApiErrorMessage(error, failureMessage) : undefined;
 
   return { mutate, isPending, errorMessage };
