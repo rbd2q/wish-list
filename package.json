@@ -9,7 +9,9 @@
     "start": "cd server && node app.js",
     "server": "cd server && pnpm run dev",
     "client": "cd client && pnpm run dev",
-    "dev": "node scripts/wait-for-api.mjs --check-port && concurrently --kill-others --success first --names api,client \"pnpm run server --exitcrash\" \"node scripts/wait-for-api.mjs && pnpm run client\""
+    "dev": "node scripts/wait-for-api.mjs --check-port && concurrently --kill-others --success first --names api,client \"pnpm run server --exitcrash\" \"node scripts/wait-for-api.mjs && pnpm run client\"",
+    "build": "pnpm --filter client build",
+    "start:prod": "node scripts/wait-for-api.mjs --check-port && concurrently --kill-others --success first --names api,client \"NODE_ENV=production pnpm --filter server start\" \"node scripts/wait-for-api.mjs && pnpm --filter client start\""
   },
   "keywords": [
     "react",

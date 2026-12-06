@@ -26,7 +26,7 @@ const isApiListening = async () => {
 const checkPort = async () => {
   if (await isApiListening()) {
     throw new Error(
-      `Port ${API_PORT} is already in use. Stop the process listening on that port before running pnpm dev.`,
+      `Port ${API_PORT} is already in use. Stop the process listening on that port before starting the application.`,
     );
   }
 };
