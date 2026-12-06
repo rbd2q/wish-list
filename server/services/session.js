@@ -59,7 +59,6 @@ const setSessionCookies = (res, userId, token, expiresAt) => {
     audience: ACCESS_TOKEN_AUDIENCE,
   });
 
-  res.clearCookie('wish_session', ACCESS_COOKIE_OPTIONS);
   res.cookie(ACCESS_COOKIE_NAME, access, { ...ACCESS_COOKIE_OPTIONS, maxAge: ACCESS_DURATION_SECONDS * 1000 });
   res.cookie(REFRESH_COOKIE_NAME, token, { ...REFRESH_COOKIE_OPTIONS, expires: expiresAt });
 };
@@ -87,7 +86,6 @@ export const createSession = async (req, res, userId) => {
 export const clearSessionCookie = (res) => {
   res.clearCookie(ACCESS_COOKIE_NAME, ACCESS_COOKIE_OPTIONS);
   res.clearCookie(REFRESH_COOKIE_NAME, REFRESH_COOKIE_OPTIONS);
-  res.clearCookie('wish_session', ACCESS_COOKIE_OPTIONS);
 };
 
 const rejectRefresh = (res) => {

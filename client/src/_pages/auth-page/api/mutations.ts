@@ -13,7 +13,7 @@ import type { SignInResource, SignUpResource } from '../model';
 import { AUTH_MUTATION_KEYS } from './mutation-keys';
 
 const useCompleteSignIn = () => {
-  const { replace } = useRouter();
+  const { replace, refresh } = useRouter();
   const searchParams = useSearchParams();
 
   const wishIds = searchParams.getAll('wishId');
@@ -23,6 +23,7 @@ const useCompleteSignIn = () => {
   return async (credentials: SignInResource) => {
     await signInSession(credentials);
     replace(redirectTo);
+    refresh();
   };
 };
 

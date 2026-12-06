@@ -7,12 +7,12 @@ import { showErrorToast } from '@/shared/lib/notifications';
 import { endSession, getSession } from '../api/session';
 import { installSessionRefresh } from '../api/session-refresh';
 
-export const useAuth = () => {
+export const useAuth = (initialUserId?: string | null) => {
   const t = useTranslations('COMMON');
   const getApiErrorMessage = useApiErrorMessage();
   const [session, setSession] = useState<{ userId: string | null; isReady: boolean; error: boolean }>({
-    userId: null,
-    isReady: false,
+    userId: initialUserId ?? null,
+    isReady: initialUserId !== undefined,
     error: false,
   });
   const sessionCheck = useRef<AbortController | null>(null);
@@ -61,14 +61,17 @@ export const useAuth = () => {
 
     const uninstallRefresh = installSessionRefresh(clearSession);
     window.addEventListener('focus', refreshSession);
-    initializeSession();
+
+    if (initialUserId === undefined) {
+      initializeSession();
+    }
 
     return () => {
       sessionCheck.current?.abort();
       uninstallRefresh();
       window.removeEventListener('focus', refreshSession);
     };
-  }, [clearSession, refreshSession]);
+  }, [clearSession, initialUserId, refreshSession]);
 
   return { ...session, logout, refreshSession };
 };

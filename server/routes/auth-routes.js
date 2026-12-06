@@ -31,6 +31,7 @@ router.post(
 // api/auth/login
 router.post('/login', loginIpRateLimiter, loginAccountRateLimiter, loginValidator, AuthController.login);
 
+router.get('/bootstrap', AuthController.bootstrapSession);
 router.get('/session', checkAuth, AuthController.getSession);
 router.post('/refresh', refreshIpRateLimiter, AuthController.refresh);
 router.post('/logout', AuthController.logout);

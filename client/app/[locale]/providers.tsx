@@ -7,8 +7,12 @@ import type { FCWithChildren } from '@/shared/lib/react';
 
 import { SessionQueryProvider } from './session-query-provider';
 
-export const SessionProviders: FCWithChildren = ({ children }) => {
-  const { userId, logout, isReady, error, refreshSession } = useAuth();
+interface SessionProvidersProps {
+  initialUserId: string | null | undefined;
+}
+
+export const SessionProviders: FCWithChildren<SessionProvidersProps> = ({ children, initialUserId }) => {
+  const { userId, logout, isReady, error, refreshSession } = useAuth(initialUserId);
 
   const isAuthenticated = isReady && !!userId;
   const value = useMemo(

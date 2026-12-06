@@ -15,8 +15,10 @@ import { IdeasContent } from './ui';
 export const IdeasPage = () => {
   const t = useTranslations('IDEAS');
 
-  const { isAuthenticated } = useContext(AuthContext);
+  const { isAuthenticated, isReady } = useContext(AuthContext);
   const [search, setSearch] = useState('');
+
+  const showGuestControls = isReady && !isAuthenticated;
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearch(event.target.value);
@@ -40,7 +42,7 @@ export const IdeasPage = () => {
                 <p className="mt-1 text-sm text-muted-foreground">{t('DESCRIPTION')}</p>
               </div>
             </div>
-            {!isAuthenticated ? (
+            {showGuestControls ? (
               <div className="flex items-center gap-2">
                 <LanguageSwitcher />
                 <ButtonLink href={navigationConfig.auth}>

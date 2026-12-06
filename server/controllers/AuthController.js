@@ -5,7 +5,14 @@ import { ApiErrorCode } from '../errors/api-error-code.js';
 import { HttpError } from '../errors/http-error.js';
 import User from '../models/User.js';
 import { deleteProfileAvatar, uploadProfileAvatar } from '../services/profile-avatar.js';
-import { clearSessionCookie, createSession, refreshSession, revokeSession } from '../services/session.js';
+import {
+  clearSessionCookie,
+  createSession,
+  getRefreshSessionUserId,
+  refreshSession,
+  revokeSession,
+} from '../services/session.js';
+import { getAccessUserId } from '../utils/check-auth.js';
 
 const EMAIL_ALREADY_TAKEN_MESSAGE = 'This e-mail has been already taken';
 
@@ -70,6 +77,12 @@ export const register = async (req, res) => {
   }
 
   res.status(201).json({ message: 'User has been created!' });
+};
+
+export const bootstrapSession = async (req, res) => {
+  const userId = getAccessUserId(req) ?? (await getRefreshSessionUserId(req));
+
+  res.json({ userId });
 };
 
 export const getSession = (req, res) => {
