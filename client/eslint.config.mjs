@@ -25,5 +25,5 @@ export default defineConfig([
       '@typescript-eslint/no-use-before-define': 'error',
     },
   },
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts']),
+  globalIgnores(['coverage/**', '.next/**', 'out/**', 'build/**', 'next-env.d.ts']),
 ]);
