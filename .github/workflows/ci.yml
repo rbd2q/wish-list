@@ -1,4 +1,4 @@
-name: Client CI
+name: CI
 
 on:
   push:
@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  client:
-    name: Client lint and build
+  checks:
+    name: Client and server checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -31,6 +31,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Lint server
+        run: pnpm --filter server lint
 
       - name: Lint client
         run: pnpm --filter client lint
