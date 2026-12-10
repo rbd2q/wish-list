@@ -12,7 +12,7 @@ interface IdeasGridProps {
 }
 
 export const IdeasGrid = ({ items, preferredCurrency }: IdeasGridProps) => {
-  const { containerRef, height, positions, columnWidth } = useIdeasMasonry(items);
+  const { containerRef, height, positions, columnWidth, columnHeight } = useIdeasMasonry(items);
 
   return (
     <div
