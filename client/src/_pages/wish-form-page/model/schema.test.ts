@@ -22,7 +22,7 @@ const wish: WishFormValues = {
 };
 
 describe('wish schema', () => {
-  it('prepares a filled wish form for saving', async () => {
+  it('trims the title and replaces the decimal comma in the price with a dot', async () => {
     const values = await schema.validate({ ...wish, title: ' Camera ', price: '250,50' });
 
     expect(values).toEqual({ ...wish, title: 'Camera', price: '250.50' });
